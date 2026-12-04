@@ -1,8 +1,8 @@
-name: Build Survival Guide APK
+name: Build donut AI APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master 
   workflow_dispatch:
 
 jobs:
@@ -26,9 +26,9 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload Survival Guide APK
+      - name: Upload donut Ai APK
         uses: actions/upload-artifact@v4
         with:
-          name: SurvivalGuide-debug-apk
+          name: donut Ai-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           
