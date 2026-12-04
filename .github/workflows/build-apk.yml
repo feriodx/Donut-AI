@@ -34,7 +34,7 @@ jobs:
               from PIL import Image
           import os
 
-          src = "AAI6rBTFNo4w9p6_pPy-9aK6-E..."
+          src = "donut Ai"
           img = Image.open(src).convert("RGBA")
           w, h = img.size
           side = int(min(w, h) * 0.85)
