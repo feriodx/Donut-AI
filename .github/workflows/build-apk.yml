@@ -1,8 +1,8 @@
-name: Build donut AI APK
+name: Build Donut AI APK
 
 on:
   push:
-    branches: [ main, master 
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -58,13 +58,13 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
           '
-          
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload donut Ai APK
+      - name: Upload Donut AI APK
         uses: actions/upload-artifact@v4
         with:
-          name: donut Ai-debug-apk
+          name: donut-ai-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           
