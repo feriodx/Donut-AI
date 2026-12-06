@@ -18,10 +18,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
 
       - name: Generate Donut App Icons
         run: |
@@ -60,7 +56,8 @@ jobs:
           '
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+              run: ./gradlew assembleDebug --no-daemon
+              
 
       - name: Upload Donut AI APK
         uses: actions/upload-artifact@v4
