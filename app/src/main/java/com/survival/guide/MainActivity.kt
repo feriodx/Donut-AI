@@ -1,14 +1,22 @@
-package com.survival.guide
+package com.donut
 
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import org.json.JSONObject
 import java.util.Locale
 
@@ -18,6 +26,9 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var currentLangCode = "en"
+
+    private val splashHandler = Handler(Looper.getMainLooper())
+    private var splashRunnable: Runnable? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,10 +59,75 @@ class MainActivity : Activity() {
 
             webViewClient = WebViewClient()
             addJavascriptInterface(NativeEngineBridge(this@MainActivity, this), "AndroidBridge")
-            loadUrl("file:///android_asset/survival_guide_ui.html")
+            loadUrl("file:///android_asset/Donut%20AI_ui.html")
         }
 
-        setContentView(webView)
+        val rootLayout = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val splashOverlay = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val centerBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            )
+        }
+
+        val brandTitle = TextView(this).apply {
+            text = "Donut"
+            setTextColor(Color.WHITE)
+            textSize = 34f
+            gravity = Gravity.CENTER
+        }
+
+        val companyFooter = TextView(this).apply {
+            text = "Feriodx"
+            setTextColor(Color.parseColor("#8E8E93"))
+            textSize = 13f
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = 72
+            }
+        }
+
+        centerBox.addView(brandTitle)
+        splashOverlay.addView(centerBox)
+        splashOverlay.addView(companyFooter)
+
+        rootLayout.addView(webView)
+        rootLayout.addView(splashOverlay)
+        setContentView(rootLayout)
+
+        splashRunnable = Runnable {
+            splashOverlay.animate()
+                .alpha(0f)
+                .setDuration(250)
+                .withEndAction {
+                    splashOverlay.visibility = View.GONE
+                }
+                .start()
+        }
+        splashHandler.postDelayed(splashRunnable!!, 700)
     }
 
     @Deprecated("Deprecated in Java")
@@ -69,6 +145,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        splashRunnable?.let { splashHandler.removeCallbacks(it) }
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -87,7 +164,7 @@ class MainActivity : Activity() {
         fun getDeviceSafetyStatus(): String {
             return JSONObject()
                 .put("offline", true)
-                .put("thermalGuard", "active")
+                .put("kernelGuard", "active")
                 .put("threadsCap", 4)
                 .put("activeLang", currentLangCode)
                 .toString()
@@ -107,7 +184,7 @@ class MainActivity : Activity() {
             if (!ttsReady || text.isBlank()) return
             activity.runOnUiThread {
                 tts?.stop()
-                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "survival_tts")
+                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "donut_tts")
             }
         }
 
@@ -122,9 +199,9 @@ class MainActivity : Activity() {
         fun askLocalEngine(requestId: String, payloadJson: String) {
             activity.runOnUiThread {
                 val reply = JSONObject.quote(
-                    "1. App body active (threads capped at 4 for zero-heat safety).\n" +
-                    "2. Attach Qwen3 1.7B GGUF runner in Part 2 for full AI replies.\n" +
-                    "3. Use top instant pills now for zero-battery survival steps."
+                    "1. Donut app body active (threads capped at 4 for zero-heat safety).\n" +
+                    "2. Attach Qwen2-1.5B GGUF runner in Part 2 for full Donut replies.\n" +
+                    "3. Use top instant pills now for zero-battery Donut steps."
                 )
                 val js = "window.onNativeEngineReply && window.onNativeEngineReply(${JSONObject.quote(requestId)}, $reply);"
                 targetWebView.evaluateJavascript(js, null)
