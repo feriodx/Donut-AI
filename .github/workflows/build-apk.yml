@@ -17,6 +17,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+
       - name: Generate Donut App Icons
         run: |
           python3 -m pip install --upgrade pip
@@ -49,7 +50,7 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
           EOF
-          
+
       - name: Build Debug APK
         run: |
           chmod +x ./gradlew
