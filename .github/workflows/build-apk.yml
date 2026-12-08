@@ -31,7 +31,7 @@ jobs:
               found = None
               for root, _, files in os.walk("."):
                   for f in files:
-                      if f.lower() == "donut.jpg" or "donut" in f.lower() and f.lower().endswith((".jpg", ".jpeg", ".png")):
+                      if f.lower() == "donut.jpg" or ("donut" in f.lower() and f.lower().endswith((".jpg", ".jpeg", ".png"))):
                           found = os.path.join(root, f)
                           break
                   if found:
@@ -64,7 +64,7 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
           EOF
 
-            - name: Build Debug APK
+      - name: Build Debug APK
         run: |
           if [ ! -f ./gradlew ]; then
             echo "gradlew missing, installing gradle to generate wrapper..."
