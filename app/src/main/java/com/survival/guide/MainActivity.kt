@@ -1,4 +1,4 @@
-package com.donut
+package com.survival.guide
 
 import android.annotation.SuppressLint
 import android.app.Activity
