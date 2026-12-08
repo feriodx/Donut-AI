@@ -64,8 +64,13 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
           EOF
 
-      - name: Build Debug APK
+            - name: Build Debug APK
         run: |
+          if [ ! -f ./gradlew ]; then
+            echo "gradlew missing, installing gradle to generate wrapper..."
+            sudo apt-get update && sudo apt-get install -y gradle
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
