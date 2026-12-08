@@ -27,6 +27,19 @@ jobs:
           from PIL import Image
 
           src = "donut.jpg"
+          if not os.path.exists(src):
+              found = None
+              for root, _, files in os.walk("."):
+                  for f in files:
+                      if f.lower() == "donut.jpg" or "donut" in f.lower() and f.lower().endswith((".jpg", ".jpeg", ".png")):
+                          found = os.path.join(root, f)
+                          break
+                  if found:
+                      break
+              if not found:
+                  raise FileNotFoundError(f"donut.jpg not found in {os.getcwd()}")
+              src = found
+
           img = Image.open(src).convert("RGBA")
           w, h = img.size
           side = int(min(w, h) * 0.85)
