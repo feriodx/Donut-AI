@@ -39,7 +39,7 @@ class MainActivity : Activity() {
 
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                tts?.setLanguage(Locale.US)
+                tts?.language = Locale.US
                 tts?.setSpeechRate(1.0f)
                 ttsReady = true
             }
@@ -175,7 +175,7 @@ class MainActivity : Activity() {
             currentLangCode = if (langCode.isBlank()) "en" else langCode.trim().lowercase(Locale.ROOT)
             if (ttsReady) {
                 val locale = Locale.forLanguageTag(currentLangCode)
-                tts?.setLanguage(locale)
+                tts?.language = locale
             }
         }
 
@@ -196,14 +196,12 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun askLocalEngine(requestId: String, payloadJson: String) {
+        fun askLocalEngine(query: String) {
             activity.runOnUiThread {
                 val reply = JSONObject.quote(
-                    "1. Donut app body active (threads capped at 4 for zero-heat safety).\n" +
-                    "2. Attach Qwen2-1.5B GGUF runner in Part 2 for full Donut replies.\n" +
-                    "3. Use top instant pills now for zero-battery Donut steps."
+                    "Donut offline guide active (${query.trim()}). Check Water, Shelter, Navigation, Signals & Power, First Aid, Food & Fire, or Travel Prep."
                 )
-                val js = "window.onNativeEngineReply && window.onNativeEngineReply(${JSONObject.quote(requestId)}, $reply);"
+                val js = "window.onNativeEngineReply && window.onNativeEngineReply($reply);"
                 targetWebView.evaluateJavascript(js, null)
             }
         }
