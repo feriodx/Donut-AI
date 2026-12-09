@@ -1,1 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Donut</title>
+<style>
+:root{--bg:#000;--c1:#171717;--c2:#212121;--line:#2c2c2c;--ink:#f2f2f2;--mut:#a0a0a0;--acc:#ff7aa8;--red:#ff5a6b;font-size:16px}
+body[data-size="s"]{font-size:14px}body[data-size="l"]{font-size:18px}
+body.hc{--line:#666;--mut:#d6d6d6;--ink:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;overflow:hidden}
+button,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--c1);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;flex:none}
+.pill{background:var(--c1);border:1px solid var(--line);border-radius:20px;padding:7px 20px;font-weight:600;font-size:1.05rem}
+#msgs{flex:1;overflow-y:auto;padding:8px 16px}
+.m{max-width:760px;margin:0 auto 20px;display:flex}
+.m.u{justify-content:flex-end}
+.bb{overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
+.m.u .bb{background:var(--c2);padding:10px 16px;border-radius:22px;max-width:85%}
+.ac{display:flex;gap:2px;margin-top:6px;color:var(--mut)}
+.ac button{width:38px;height:38px;display:grid;place-items:center;border-radius:10px}.ac svg{width:18px;height:18px}
+#empty{max-width:760px;margin:11vh auto 0;text-align:center}
+#empty h2{font-size:2rem;margin:0 0 4px}#empty p{color:var(--mut);margin:0 0 24px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{background:var(--c1);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;font-size:.92rem;min-height:64px}
+#comp{padding:6px 12px 12px;flex:none}
+.box{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--c2);border-radius:28px;padding:6px 6px 6px 20px}
+textarea{flex:1;border:0;outline:0;resize:none;background:transparent;max-height:140px;padding:9px 0;line-height:1.4}
+textarea::placeholder{color:var(--mut)}
+#send{width:42px;height:42px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.3}
+#stop{width:42px;height:42px;border-radius:50%;border:1px solid var(--mut);display:grid;place-items:center;flex:none}
+#stop[hidden]{display:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:10}
+#side{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:330px;background:var(--c1);transform:translateX(-100%);z-index:11;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 env(safe-area-inset-bottom,0px)}
+body.open #side{transform:none}body.open #scrim{opacity:1;pointer-events:auto}
+.sb{display:flex;align-items:center;gap:14px;width:100%;padding:13px 22px;text-align:left;font-size:1rem}
+.sl{color:var(--mut);font-size:.8rem;padding:14px 22px 4px}
+#hist{flex:1;overflow-y:auto;padding-bottom:6px}
+.ci{display:flex;align-items:center;margin:0 10px;border-radius:14px}
+.ci.on{background:var(--c2)}
+.ci .t{flex:1;min-width:0;text-align:left;padding:12px 0 12px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .x{display:none;color:var(--red);padding:0 14px;font-size:.9rem}
+.ci.arm .x{display:block}
+.bot{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 12px 22px}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 16px 8px 22px}
+.stt{display:block;font-size:1.5rem;line-height:1.2}.sub{color:var(--mut);font-size:.8rem}
+#sq{margin:0 16px 8px;padding:12px 16px;border-radius:22px;border:1px solid var(--line);background:var(--c2);color:var(--ink);font:inherit;outline:0}
+#sq[hidden]{display:none}
+.np{display:flex;align-items:center;gap:10px;background:#fff;color:#000;font-weight:600;border-radius:28px;padding:13px 24px}.np svg{width:20px;height:20px}
+#set{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:env(safe-area-inset-top,0px) 0 calc(env(safe-area-inset-bottom,0px) + 20px)}
+#set[hidden]{display:none}
+#set header{position:sticky;top:0;background:var(--bg);z-index:1}
+#st{font-size:1.1rem;font-weight:600;margin:0}
+.card{background:var(--c1);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:6px 14px 16px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:0 18px;text-align:left}
+.r+.r{border-top:1px solid var(--line)}
+.r .v{color:var(--mut);font-size:.9rem;text-align:right}.r svg{width:18px;height:18px;color:var(--mut)}
+.r.d{color:var(--red)}.r.a{color:var(--acc)}
+.badge{background:var(--acc);color:#1b0d13;border-radius:12px;padding:3px 10px;font-size:.75rem;font-weight:700}
+select{background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.nt{color:var(--mut);font-size:.85rem;padding:0 24px;margin:-8px 0 16px}
+.doc{padding:4px 22px 20px}.doc h3{font-size:1rem;margin:18px 0 4px}.doc p{margin:0 0 6px}.doc .dt{color:var(--mut);font-size:.85rem}
+.sw{width:48px;height:28px;border-radius:14px;border:2px solid #666;padding:2px;display:flex;flex:none}
+.sw i{width:20px;height:20px;border-radius:50%;background:#666}
+.sw.on{background:#fff;border-color:#fff}.sw.on i{background:#000;margin-left:20px}
+</style>
+</head>
+<body data-size="m">
+<div id="scrim"></div>
+<aside id="side">
+  <div class="sh"><div><b class="stt">Donut</b><span class="sub">Offline guide</span></div><button class="ib" id="sSearch" aria-label="Search chats"></button></div>
+  <input id="sq" placeholder="Search chats" hidden>
+  <button class="sb" data-sc="travel" id="sc1"></button>
+  <button class="sb" data-sc="survival" id="sc2"></button>
+  <button class="sb" data-sc="offline" id="sc3"></button>
+  <div class="sl" id="chl" hidden>Chats</div>
+  <div id="hist"></div>
+  <div class="bot"><button class="np" id="newS"></button><button class="ib" id="gearS" aria-label="Settings"></button></div>
+</aside>
 
+<div id="app">
+  <header><button class="ib" id="menu" aria-label="Menu"></button><span class="pill">Donut</span><button class="ib" id="newB" aria-label="New session"></button></header>
+  <main id="msgs"></main>
+  <div id="comp"><div class="box">
+    <textarea id="in" rows="1" placeholder="Ask Donut offline guide..."></textarea>
+    <button id="stop" hidden aria-label="Stop speaking"></button>
+    <button id="send" aria-label="Send" disabled></button>
+  </div></div>
+</div>
+
+<section id="set" hidden>
+  <header><button class="ib" id="back" aria-label="Back"></button><h1 id="st">Settings</h1><span style="width:44px"></span></header>
+  <div id="page"></div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  /* ===== Native bridge (optional, safe). Kotlin object added as "AndroidBridge":
+     getDeviceSafetyStatus(): String | setLanguage(String) | speakNative(String) | stopNativeSpeech() | askLocalEngine(String)
+     Native -> JS: window.onNativeEngineReply("text"), window.onNativeSpeechEnd() ===== */
+  function has(n) { try { return !!(window.AndroidBridge && typeof window.AndroidBridge[n] === "function"); } catch (e) { return false; } }
+  function B(n, a) { try { if (has(n)) return window.AndroidBridge[n](a); } catch (e) {} return undefined; }
+  var $ = function (i) { return document.getElementById(i); };
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ===== Offline guide data ===== */
+  var CATS = ["Water", "Shelter", "Navigation", "Signals & Power", "First Aid", "Food & Fire", "Travel Prep"];
+  var RAW = [
+    [0,"Make water safer","Treat unknown water before drinking.","Let cloudy water settle and strain it through clean cloth.|Boil at a rolling boil for 1 minute (3 minutes above about 2,000 m).|Or use a filter or purification tablets exactly as the label says.|Store it in a clean, covered container."],
+    [0,"Do not ration by sitting thirsty","Drink when thirsty and reduce sweating instead.","Rest in shade during the hottest hours.|Travel in the cool of morning or evening.|Never drink seawater or urine.|Avoid still, foul-smelling or discoloured water if you have any alternative."],
+    [1,"Heat safety","Heat illness can turn serious quickly.","Use shade, rest, light loose clothing and regular sips of water.|Heat exhaustion: heavy sweating, dizziness, nausea. Cool the person and give fluids.|Confusion, fainting or no sweating can be heat stroke. Call emergency services."],
+    [1,"Cold and wet safety","Staying dry matters more than staying busy.","Wear layers and change out of wet clothes.|Insulate yourself from the cold ground.|Slow down to avoid heavy sweating.|Shivering, slurred speech or confusion are danger signs. Warm gradually and get help."],
+    [1,"If you are lost","Stopping early usually beats wandering.","STOP: Stop, Think, Observe, Plan.|If someone knows your route, staying put makes you easier to find.|Move only to reach shelter, water or a safer open spot.|Mark your path so you can return."],
+    [2,"Before you go","Prepare while you still have signal.","Download offline maps for the whole area.|Tell someone your route and return time.|Save key addresses and numbers as text, not only in apps.|Carry a power bank."],
+    [2,"No GPS basics","Rough bearings only. Confirm with landmarks.","The sun rises roughly east and sets roughly west.|Follow handrails such as roads, rivers and ridgelines.|Note landmarks behind you as well as ahead.|Never rely on one method alone."],
+    [3,"Emergency calls","Know the number for where you are.","112 works in many countries; 911 in the US and Canada; 999 in the UK.|Emergency calls can sometimes connect through any available network even without your own signal.|Say your location first, then what happened."],
+    [3,"Save battery","Every percent counts when signal is weak.","Turn on battery saver and lower brightness.|Close unused apps and keep the phone warm in cold weather.|Text messages often get through when calls do not.|Use airplane mode when there is no signal and check only now and then."],
+    [3,"Signalling for help","Make yourself easy to spot or hear.","Three of anything is a widely recognised distress signal: whistle blasts, flashes, fires.|Use bright colours, mirrors or a torch. Make ground marks large and contrasting.|Stay visible in open ground, not under thick cover."],
+    [4,"Bleeding","Pressure first.","Press firmly on the wound with clean cloth.|Do not remove soaked cloth. Add more on top.|Keep pressure until help arrives or bleeding stops.|Severe bleeding is an emergency."],
+    [4,"Burns","Cool, then cover.","Cool the burn under cool running water for about 20 minutes.|Cover loosely with clean non-stick material.|No ice, butter or creams.|Large, deep or face burns need urgent care."],
+    [4,"Sprains and strains","Protect the injury.","Rest it, cool with a wrapped cold pack, support with a bandage and raise the limb.|If you cannot bear weight or it looks deformed, get medical help."],
+    [5,"Food safety","Hunger is rarely the first danger.","Never eat plants or mushrooms you cannot identify with certainty.|Prefer packaged or fully cooked food.|Clean your hands before eating when you can."],
+    [5,"Fire safety","Small fires, fully controlled.","Clear a bare patch and keep water or soil nearby.|Never cook or burn fuel inside a tent or closed room: carbon monoxide is deadly.|Put the fire fully out and check it is cold."],
+    [6,"Documents and money","Keep copies in separate places.","Keep offline copies of passport, visa and insurance.|Carry some cash split between two places.|Write emergency contacts on paper."],
+    [6,"Health and medicine","Carry what you need.","Carry medicine in its original packaging.|Check entry and vaccine rules from official sources.|Know where the nearest clinic is."],
+    [6,"Personal safety","Simple habits prevent most trouble.","Share your plans with someone you trust.|Avoid showing valuables and keep a spare card hidden.|Know where your embassy or consulate is."]
+  ];
+  RAW.push([6,"Basic emergency kit","Small, light and useful.","Torch and spare batteries, plus a power bank.|Whistle, small mirror and a bright cloth for signalling.|Basic first aid supplies and any personal medicine.|Water, snacks, matches or a lighter in a waterproof bag, and a paper map."]);
+  var G = RAW.map(function (g) { return { c: CATS[g[0]], t: g[1], s: g[2], p: g[3].split("|") }; });
+
+  /* ===== Instant local engine: keyword scoring, no network, no timers ===== */
+  var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", freeze: "cold", phone: "battery", charge: "battery", bleed: "bleeding", blood: "bleeding", burn: "burns", hurt: "first aid", injury: "first aid", pack: "kit", passport: "documents", docs: "documents", eat: "food", map: "navigation", gps: "navigation", sos: "emergency", help: "signal", rescue: "signal" };
+  var STOP = { the: 1, and: 1, how: 1, what: 1, can: 1, you: 1, for: 1, are: 1, with: 1, but: 1, not: 1, from: 1, this: 1, that: 1, tips: 1, basics: 1, offline: 1 };
+  function search(q) {
+    var raw = q.toLowerCase().split(/\s+/).map(function (w) { return w.replace(/[^a-z0-9]/g, ""); }).filter(function (w) { return w.length > 1 && !STOP[w]; });
+    var tk = []; raw.forEach(function (w) { tk.push(w); if (SYN[w]) SYN[w].split(" ").forEach(function (x) { tk.push(x); }); });
+    if (!tk.length) return [];
+    var sc = [];
+    G.forEach(function (g) {
+      var t = g.t.toLowerCase(), c = g.c.toLowerCase(), b = (g.s + " " + g.p.join(" ")).toLowerCase(), n = 0;
+      tk.forEach(function (w) { if (t.indexOf(w) >= 0) n += 3; if (c.indexOf(w) >= 0) n += 2; if (b.indexOf(w) >= 0) n += 1; });
+      if (n) sc.push([n, g]);
+    });
+    sc.sort(function (a, b) { return b[0] - a[0]; });
+    return sc.slice(0, 4).map(function (x) { return x[1]; });
+  }
+  function fmt(res) {
+    return res.map(function (g) { return "**" + g.t + "**\n" + g.p.map(function (p) { return "• " + p; }).join("\n"); }).join("\n\n") +
+      "\n\nGeneral reference only. Use your own judgment. In danger, call local emergency services.";
+  }
+  var NOPE = "I could not find that in the offline guide. Try words like water, shelter, lost, signal, battery, bleeding, burns, fire, food, money or kit.";
+  var SC = { travel: ["Travel", ["Travel Prep", "Navigation"]], survival: ["Survival", ["Water", "Shelter", "Food & Fire", "First Aid"]], offline: ["Offline Prep", ["Signals & Power", "Navigation", "Travel Prep"]] };
+  var STARTERS = [["Offline Water & Shelter", "water shelter"], ["Lost Signal Checklist", "lost signal"], ["Travel First Aid Basics", "first aid travel"], ["Emergency Kit", "emergency kit"]];
+
+  /* ===== State ===== */
+  var CK = "donut_chats_v1", SK = "donut_settings_v1";
+  var DEF = { size: "m", hc: false, lang: "en-US", rate: 1 };
+  var S = {}, chats = [], cur = null, speaking = false, waitT = null, waiting = false;
+  function loadAll() {
+    for (var k in DEF) S[k] = DEF[k];
+    try { var o = JSON.parse(ls(SK) || "{}"); for (var k2 in o) if (k2 in DEF) S[k2] = o[k2]; } catch (e) {}
+    try { chats = JSON.parse(ls(CK) || "[]"); if (!Array.isArray(chats)) chats = []; } catch (e) { chats = []; }
+  }
+  function saveS() { lsSet(SK, JSON.stringify(S)); }
+  function saveC() { chats = chats.filter(function (c) { return real(c) || c.id === cur; }).slice(-20); chats.forEach(function (c) { c.m = c.m.slice(-40); }); lsSet(CK, JSON.stringify(chats.filter(real))); }
+  function applyS() { document.body.setAttribute("data-size", S.size); document.body.classList.toggle("hc", !!S.hc); }
+  function session() { for (var i = 0; i < chats.length; i++) if (chats[i].id === cur) return chats[i]; return null; }
+  var toastEl, tt;
+  function toast(m) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2c2c2c;padding:10px 18px;border-radius:18px;z-index:40"; document.body.appendChild(toastEl); }
+    toastEl.textContent = m; toastEl.style.display = "block"; clearTimeout(tt); tt = setTimeout(function () { toastEl.style.display = "none"; }, 1800);
+  }
+
+  /* ===== Icons ===== */
+  var P = { menu: '<path d="M4 8h16M4 16h10"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', back: '<path d="M19 12H5M12 19l-7-7 7-7"/>', chev: '<path d="M9 6l6 6-6 6"/>', send: '<path d="M12 19V5M5 12l7-7 7 7"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', speak: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', flame: '<path d="M12 3c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', kit: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M12 12v4M10 14h4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>' };
+  function ic(n) { return '<svg viewBox="0 0 24 24">' + P[n] + "</svg>"; }
+
+  /* ===== Voice ===== */
+  var LANGS = [["en-US", "English"], ["ur-PK", "Urdu"], ["hi-IN", "Hindi"], ["ar-SA", "Arabic"], ["es-ES", "Spanish"], ["fr-FR", "French"]];
+  var RATES = [[0.8, "Slow"], [1, "Normal"], [1.25, "Fast"]];
+  function setSpeaking(v) { speaking = v; $("stop").hidden = !v; }
+  function speak(text) {
+    text = text.replace(/\*\*/g, "").replace(/• /g, "");
+    try {
+      if (has("speakNative")) { B("speakNative", text); setSpeaking(true); return; }
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = S.lang; u.rate = S.rate;
+        u.onend = u.onerror = function () { setSpeaking(false); };
+        window.speechSynthesis.speak(u); setSpeaking(true); return;
+      }
+    } catch (e) {}
+    toast("Text-to-speech is not available on this device");
+  }
+  function stopSpeech() { try { if (has("stopNativeSpeech")) B("stopNativeSpeech"); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} setSpeaking(false); }
+  window.onNativeSpeechEnd = function () { setSpeaking(false); };
+
+  /* ===== Chat ===== */
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function rich(s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+  function renderMsgs() {
+    var el = $("msgs"), c = session(); el.innerHTML = "";
+    if (!c || !c.m.length) {
+      el.innerHTML = '<div id="empty"><h2>Donut</h2><p>Offline Survival &amp; Travelers Guide</p><div class="chips">' +
+        STARTERS.map(function (s, i) { return '<button class="chip" data-st="' + i + '">' + s[0] + "</button>"; }).join("") + "</div></div>";
+      return;
+    }
+    c.m.forEach(function (m, i) {
+      var d = document.createElement("div"); d.className = "m " + m.r;
+      d.innerHTML = '<div class="bb">' + rich(m.t) + (m.r === "b" ? '<div class="ac"><button data-a="c" data-i="' + i + '" aria-label="Copy">' + ic("copy") + '</button><button data-a="s" data-i="' + i + '" aria-label="Read aloud">' + ic("speak") + "</button></div>" : "") + "</div>";
+      el.appendChild(d);
+    });
+    if (waiting) { var w = document.createElement("div"); w.className = "m b"; w.innerHTML = '<div class="bb" style="color:var(--mut)">Asking offline engine...</div>'; el.appendChild(w); }
+    var us = el.querySelectorAll(".m.u"), lu = us[us.length - 1], lm = c.m[c.m.length - 1];
+    if (lu && lm.r === "b") el.scrollTop = lu.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 8;
+    else el.scrollTop = el.scrollHeight;
+  }
+  var arm = null, lp = null, lpFired = false, supUntil = 0;
+  function real(c) { return c.m.some(function (m) { return m.r === "u"; }); }
+  function renderHist() {
+    var f = ($("sq").value || "").toLowerCase();
+    var list = chats.filter(function (c) { return real(c) && (!f || c.title.toLowerCase().indexOf(f) >= 0); }).reverse();
+    $("chl").hidden = !list.length;
+    $("hist").innerHTML = list.map(function (c) {
+      return '<div class="ci' + (c.id === cur ? " on" : "") + (arm === c.id ? " arm" : "") + '" data-row="' + c.id + '"><button class="t" data-h="' + c.id + '">' + esc(c.title) + '</button><button class="x" data-x="' + c.id + '">Delete</button></div>';
+    }).join("");
+  }
+  function draw() { renderMsgs(); renderHist(); }
+  function push(r, t) { var c = session(); if (!c) return; c.m.push({ r: r, t: t }); saveC(); }
+  function newSession(title, first) {
+    var c = session();
+    if (!first && c && !c.m.length) { closeSide(); return; }
+    c = { id: String(Date.now()), title: title || "New session", m: [] }; chats.push(c); cur = c.id; closeSide();
+    if (first) { c.m.push({ r: "b", t: first }); } saveC(); draw();
+  }
+  function ask(text, q) {
+    text = text.trim(); if (!text) return;
+    if (!session()) newSession();
+    var c = session(); if (!real(c)) c.title = text.length > 34 ? text.slice(0, 34) + "..." : text;
+    push("u", text);
+    var res = search(q || text);
+    if (res.length) { push("b", fmt(res)); if (has("askLocalEngine")) B("askLocalEngine", text); }
+    else if (has("askLocalEngine")) {
+      waiting = true; B("askLocalEngine", text);
+      clearTimeout(waitT); waitT = setTimeout(function () { if (waiting) { waiting = false; push("b", NOPE); draw(); } }, 15000);
+    } else push("b", NOPE);
+    draw();
+  }
+  window.onNativeEngineReply = function (t) {
+    try {
+      clearTimeout(waitT); if (!session() || !t) { waiting = false; return; }
+      var last = session().m[session().m.length - 1];
+      push("b", (waiting || !last || last.r === "u" ? "" : "Offline engine:\n") + String(t)); waiting = false; draw();
+    } catch (e) { waiting = false; }
+  };
+  function onIn() { var t = $("in"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; $("send").disabled = !t.value.trim(); }
+  function doSend() { var t = $("in"); if (!t.value.trim()) return; var v = t.value; t.value = ""; onIn(); ask(v); }
+  function openSide() { document.body.classList.add("open"); $("side").style.transition = "none"; }
+  function closeSide() { document.body.classList.remove("open"); }
+
+  /* ===== Policies (exact text) ===== */
+  var DOCS = {
+    privacy: { title: "Privacy Policy", sub: "Donut (by Feriodx)", items: [
+      ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, settings (such as language, voice/TTS options, and cached guide data) are stored locally on your device."],
+      ["No Unnecessary Data Collection", "We do not sell your personal data. Unless you explicitly use an online feature or external link, your local interactions remain on your device."],
+      ["Device Permissions & Features", "Features like Text-to-Speech (TTS) or storage management use standard Android/device capabilities solely to perform the actions you trigger within the app."],
+      ["Clearing Data", "You can clear local app data or reset settings at any time through the app's Storage/Settings options or your Android system app settings."],
+      ["Policy Updates", "This policy may be updated as Donut evolves. Any changes will be reflected within the app or project documentation."]] },
+    terms: { title: "Terms of Use", sub: "Donut (by Feriodx)", items: [
+      ["Acceptance of Terms", "By using Donut, you agree to these Terms of Use. If you do not agree, please do not use the app."],
+      ["Informational & Guide Purpose", "Donut provides guides and information for general reference. Always exercise your own judgment, especially in real-world or time-sensitive situations."],
+      ["As-Is Availability", "Donut is provided on an \"as-is\" and \"as-available\" basis without warranties of uninterrupted operation, error-free performance, or compatibility with every device."],
+      ["Responsible Use", "You agree not to misuse, reverse-engineer unlawfully, or disrupt the app or its intended operation."],
+      ["Limitation of Liability", "To the maximum extent permitted by applicable law, Feriodx and the creators of Donut are not liable for any indirect, incidental, or consequential damages arising from the use or inability to use the app."]] },
+    licenses: { title: "Licenses", sub: "Open-source and third-party notices", items: [
+      ["This interface", "This screen is plain HTML, CSS and JavaScript. It bundles no third-party libraries, fonts or images, so it needs no separate license notices."],
+      ["App dependencies", "The Android app itself may include libraries (for example AndroidX) under their own licenses. If you add any open-source library or asset, include its license notice here."]] }
+  };
+
+  /* ===== Settings (ChatGPT mobile style) ===== */
+  var PT = { main: "Settings", general: "General", voice: "Voice", storage: "Storage & Data", about: "About Donut", privacy: "Privacy Policy", terms: "Terms of Use" };
+  var stack = [], armed = {};
+  function kb(n) { return (Math.round(n * 2 / 102.4) / 10) + " KB"; }
+  function lsSize(keys) { var n = 0; keys.forEach(function (k) { var v = ls(k); if (v) n += k.length + v.length; }); return n; }
+  function row(cls, label, val, id) { return '<button class="r ' + cls + '" data-id="' + id + '"><span>' + label + "</span>" + (val === undefined ? "" : '<span class="v">' + val + "</span>") + "</button>"; }
+  function link(label, id, val) { return '<button class="r" data-id="p:' + id + '"><span>' + label + '</span><span class="v">' + (val || "") + "</span>" + ic("chev") + "</button>"; }
+  function info(l, v) { return '<div class="r"><span>' + l + '</span><span class="v">' + v + "</span></div>"; }
+  function rateName() { for (var i = 0; i < RATES.length; i++) if (RATES[i][0] === S.rate) return RATES[i][1]; return "Normal"; }
+  function drawPage() {
+    var pg = stack[stack.length - 1], h = "";
+    $("st").textContent = PT[pg];
+    if (pg === "main") {
+      h = '<div class="card"><div class="r" style="min-height:72px"><span><b style="font-size:1.15rem">Donut</b><br><span class="v">by Feriodx</span></span><span class="badge">Offline Edition</span></div></div>' +
+        '<div class="card">' + link("General", "general") + link("Voice", "voice") + link("Storage &amp; Data", "storage") + "</div>" +
+        '<div class="card">' + link("Privacy Policy", "privacy") + link("Terms of Use", "terms") + link("About Donut", "about") + "</div>";
+    } else if (pg === "general") {
+      var nm = { s: "Small", m: "Medium", l: "Large" };
+      h = '<div class="card">' + row("", "Text size", nm[S.size], "size") + '<button class="r" data-id="hc"><span>High contrast</span><span class="sw' + (S.hc ? " on" : "") + '"><i></i></span></button>' + info("Theme", "Dark") + info("Offline mode", "On") + "</div>" +
+        '<p class="nt">Donut works without internet. The guide is stored inside the app.</p>';
+    } else if (pg === "voice") {
+      h = '<div class="card"><div class="r"><span>Language</span><select id="lang">' + LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === S.lang ? " selected" : "") + ">" + l[1] + "</option>"; }).join("") + "</select></div>" +
+        row("", "Speech speed", rateName(), "rate") + row("a", "Test voice", undefined, "test") + row("", "Stop voice", undefined, "stop") + "</div>" +
+        '<div class="card">' + info("Native voice", has("speakNative") ? "Connected" : "Not attached") + info("Browser voice", window.speechSynthesis ? "Available" : "Not available") + "</div>" +
+        '<p class="nt">Speech speed applies to the browser voice. Native voice speed depends on MainActivity. If native voice is missing, the browser voice is used.</p>';
+    } else if (pg === "storage") {
+      var st = has("getDeviceSafetyStatus") ? String(B("getDeviceSafetyStatus")) : "Not available";
+      h = '<div class="card">' + info("Guide content", G.length + " topics, bundled") + info("Chat history", chats.length + " sessions, ≈ " + kb(lsSize([CK]))) + info("Settings", "≈ " + kb(lsSize([SK]))) + info("Device status", st) + "</div>" +
+        '<div class="card">' + row("d", armed.c ? "Tap again to confirm" : "Clear Chat History", undefined, "clrc") + row("d", armed.s ? "Tap again to confirm" : "Clear Settings", undefined, "clrs") + "</div>" +
+        '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size, contrast, language and speed. The bundled guide is part of the app and is not removed.</p>';
+    } else if (pg === "about") {
+      h = '<div class="card">' + info("App", "Donut") + info("Version", "1.0") + info("By", "Feriodx") + "</div>" +
+        '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
+    } else {
+      var d = DOCS[pg]; h = '<div class="doc"><div class="dt">' + d.sub + " · Effective Date: December 8, 2026</div>";
+      d.items.forEach(function (it, i) { h += "<h3>" + (i + 1) + ". " + it[0] + "</h3><p>" + it[1] + "</p>"; });
+      h += "</div>";
+    }
+    $("page").innerHTML = h;
+  }
+  function arm(k, fn) { if (!armed[k]) { armed[k] = 1; setTimeout(function () { armed[k] = 0; if (!$("set").hidden && stack[stack.length - 1] === "storage") drawPage(); }, 3000); drawPage(); return; } armed[k] = 0; fn(); drawPage(); }
+  function openSet() { closeSide(); stack = ["main"]; $("set").hidden = false; drawPage(); }
+  function setBack() { if (stack.length > 1) { stack.pop(); drawPage(); $("set").scrollTop = 0; } else { $("set").hidden = true; stack = []; } }
+
+  $("page").onclick = function (e) {
+    var b = e.target.closest("[data-id]"); if (!b) return; var id = b.dataset.id;
+    if (id.indexOf("p:") === 0) { stack.push(id.slice(2)); drawPage(); $("set").scrollTop = 0; }
+    else if (id === "size") { S.size = { s: "m", m: "l", l: "s" }[S.size]; saveS(); applyS(); drawPage(); }
+    else if (id === "hc") { S.hc = !S.hc; saveS(); applyS(); drawPage(); }
+    else if (id === "rate") { var i = 0; RATES.forEach(function (r, k) { if (r[0] === S.rate) i = k; }); S.rate = RATES[(i + 1) % RATES.length][0]; saveS(); drawPage(); }
+    else if (id === "test") speak("Donut voice test.");
+    else if (id === "stop") stopSpeech();
+    else if (id === "clrc") arm("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
+    else if (id === "clrs") arm("s", function () { lsDel(SK); loadAll(); applyS(); B("setLanguage", S.lang); toast("Settings cleared"); });
+  };
+  $("page").onchange = function (e) { if (e.target.id === "lang") { S.lang = e.target.value; saveS(); B("setLanguage", S.lang); } };
+
+  /* ===== Wiring ===== */
+  $("menu").innerHTML = ic("menu"); $("newB").innerHTML = ic("edit"); $("back").innerHTML = ic("back"); $("send").innerHTML = ic("send"); $("stop").innerHTML = ic("stop");
+  $("sc1").innerHTML = ic("compass") + "<span>Travel</span>"; $("sc2").innerHTML = ic("flame") + "<span>Survival</span>"; $("sc3").innerHTML = ic("kit") + "<span>Offline Prep</span>";
+  $("gearS").innerHTML = ic("gear"); $("newS").innerHTML = ic("edit") + "<span>New session</span>"; $("sSearch").innerHTML = ic("search");
+  $("sSearch").onclick = function () { var q = $("sq"); q.hidden = !q.hidden; if (!q.hidden) q.focus(); else { q.value = ""; renderHist(); } };
+  $("sq").oninput = renderHist;
+  /* long-press a chat to reveal Delete */
+  function lpStart(e) { var r = e.target.closest("[data-row]"); if (!r) return; clearTimeout(lp); lp = setTimeout(function () { arm = r.dataset.row; lpFired = true; renderHist(); }, 500); }
+  function lpEnd() { clearTimeout(lp); if (lpFired) { lpFired = false; supUntil = Date.now() + 400; } }
+  var hs = $("hist");
+  hs.addEventListener("touchstart", lpStart, { passive: true }); hs.addEventListener("mousedown", lpStart);
+  ["touchend", "touchcancel", "mouseup"].forEach(function (ev) { hs.addEventListener(ev, lpEnd); });
+  hs.addEventListener("touchmove", function () { clearTimeout(lp); }, { passive: true });
+  $("in").oninput = onIn; $("send").onclick = doSend; $("stop").onclick = stopSpeech;
+  $("menu").onclick = function () { document.body.classList.add("open"); }; $("scrim").onclick = closeSide;
+  $("newB").onclick = function () { newSession(); }; $("newS").onclick = function () { newSession(); };
+  $("gearS").onclick = openSet; $("back").onclick = setBack;
+  $("side").onclick = function (e) {
+    if (Date.now() < supUntil) return;
+    var b = e.target.closest("[data-sc]"), h = e.target.closest("[data-h]"), x = e.target.closest("[data-x]");
+    if (arm && !x) { arm = null; renderHist(); }
+    if (x) {
+      var id = x.dataset.x; arm = null; chats = chats.filter(function (c) { return c.id !== id; });
+      if (cur === id) cur = chats.length ? chats[chats.length - 1].id : null;
+      saveC(); draw(); return;
+    }
+    if (b) { var s = SC[b.dataset.sc], list = s[1].map(function (cat) { return "**" + cat + "**\n" + G.filter(function (g) { return g.c === cat; }).map(function (g) { return "• " + g.t; }).join("\n"); }).join("\n\n"); newSession(s[0], s[0] + " topics in the offline guide:\n\n" + list + "\n\nType a topic or question to read it."); }
+    else if (h) { cur = h.dataset.h; closeSide(); draw(); }
+  };
+  $("msgs").onclick = function (e) {
+    var st = e.target.closest("[data-st]"), a = e.target.closest("[data-a]");
+    if (st) { var s = STARTERS[+st.dataset.st]; ask(s[0], s[1]); }
+    else if (a) { var m = session().m[+a.dataset.i]; if (a.dataset.a === "s") speak(m.t); else { try { navigator.clipboard.writeText(m.t.replace(/\*\*/g, "")); toast("Copied"); } catch (er) { toast("Copy not available"); } } }
+  };
+  window.donutBack = function () {
+    if (!$("set").hidden) { setBack(); return true; }
+    if (document.body.classList.contains("open")) { closeSide(); return true; }
+    return false;
+  };
+
+  loadAll(); applyS(); if (chats.length) cur = chats[chats.length - 1].id; draw(); B("setLanguage", S.lang);
+})();
+</script>
+</body>
+</html>
