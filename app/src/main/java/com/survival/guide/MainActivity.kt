@@ -179,7 +179,30 @@ class MainActivity : Activity() {
             }
         }
 
-                    @JavascriptInterface
+                    @        @JavascriptInterface
+        fun speakNative(text: String) {
+            if (!ttsReady || text.isBlank()) return
+            activity.runOnUiThread {
+                tts?.stop()
+                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        activity.runOnUiThread {
+                            targetWebView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
+                        }
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        activity.runOnUiThread {
+                            targetWebView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
+                        }
+                    }
+                })
+                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "donut_tts")
+            }
+        }
+
+        @JavascriptInterface
         fun stopNativeSpeech() {
             activity.runOnUiThread {
                 try {
@@ -195,23 +218,6 @@ class MainActivity : Activity() {
                         ttsReady = true
                     }
                 }
-            }
-        }
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) {
-                        activity.runOnUiThread {
-                            targetWebView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
-                        }
-                    }
-                })
-                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "donut_tts")
-            }
-        }
-
-        @JavascriptInterface
-        fun stopNativeSpeech() {
-            activity.runOnUiThread {
-                tts?.stop()
             }
         }
 
