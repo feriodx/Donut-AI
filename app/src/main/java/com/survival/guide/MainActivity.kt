@@ -179,18 +179,24 @@ class MainActivity : Activity() {
             }
         }
 
-            @JavascriptInterface
-        fun speakNative(text: String) {
-            if (!ttsReady || text.isBlank()) return
+                    @JavascriptInterface
+        fun stopNativeSpeech() {
             activity.runOnUiThread {
-                tts?.stop()
-                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
-                    override fun onDone(utteranceId: String?) {
-                        activity.runOnUiThread {
-                            targetWebView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
-                        }
+                try {
+                    tts?.stop()
+                    tts?.shutdown()
+                } catch (_: Exception) {}
+                ttsReady = false
+                tts = TextToSpeech(activity) { status ->
+                    if (status == TextToSpeech.SUCCESS) {
+                        val locale = Locale.forLanguageTag(currentLangCode)
+                        tts?.language = locale
+                        tts?.setSpeechRate(1.0f)
+                        ttsReady = true
                     }
+                }
+            }
+        }
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) {
                         activity.runOnUiThread {
