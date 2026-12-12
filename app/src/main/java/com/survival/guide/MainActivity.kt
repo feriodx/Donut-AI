@@ -179,7 +179,7 @@ class MainActivity : Activity() {
             }
         }
 
-                    @        @JavascriptInterface
+                    @JavascriptInterface       
         fun speakNative(text: String) {
             if (!ttsReady || text.isBlank()) return
             activity.runOnUiThread {
