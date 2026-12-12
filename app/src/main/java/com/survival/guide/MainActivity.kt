@@ -201,14 +201,15 @@ class MainActivity : Activity() {
                 tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "donut_tts")
             }
         }
-
         @JavascriptInterface
         fun stopNativeSpeech() {
             activity.runOnUiThread {
                 try {
+                    tts?.setOnUtteranceProgressListener(null)
                     tts?.stop()
                     tts?.shutdown()
                 } catch (_: Exception) {}
+                tts = null
                 ttsReady = false
                 tts = TextToSpeech(activity) { status ->
                     if (status == TextToSpeech.SUCCESS) {
@@ -218,6 +219,10 @@ class MainActivity : Activity() {
                         ttsReady = true
                     }
                 }
+                targetWebView.evaluateJavascript(
+                    "window.onNativeSpeechEnd && window.onNativeSpeechEnd();",
+                    null
+                )
             }
         }
 
