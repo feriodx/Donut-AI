@@ -201,7 +201,7 @@ select{background:var(--c2);border:1px solid var(--line);border-radius:12px;padd
     } catch (e) {}
     toast("Text-to-speech is not available on this device");
   }
-  function stopSpeech() { try { if (has("stopNativeSpeech")) B("stopNativeSpeech"); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} setSpeaking(false); }
+  function stopSpeech() { try { if (has("stopNativeSpeech")) B("stopNativeSpeech"); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} window.onNativeSpeechEnd = function () { setSpeaking(false); }; setSpeaking(false); }
   window.onNativeSpeechEnd = function () { setSpeaking(false); };
 
   /* ===== Chat ===== */
