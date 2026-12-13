@@ -100,11 +100,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <header><button class="ib" id="back" aria-label="Back"></button><h1 id="st">Settings</h1><span style="width:44px"></span></header>
   <div id="page"></div>
 </section>
-
 <script>
 (function () {
   "use strict";
-  document.addEventListener("contextmenu",function(e){e.preventDefault()});
      getDeviceSafetyStatus(): String | setLanguage(String) | speakNative(String) | stopNativeSpeech() | askLocalEngine(String)
      Native -> JS: window.onNativeEngineReply("text"), window.onNativeSpeechEnd() ===== */
   function has(n) { try { return !!(window.AndroidBridge && typeof window.AndroidBridge[n] === "function"); } catch (e) { return false; } }
