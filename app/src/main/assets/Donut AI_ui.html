@@ -103,7 +103,7 @@ select{background:var(--c2);border:1px solid var(--line);border-radius:12px;padd
 <script>
 (function () {
   "use strict";
-  /* ===== Native bridge (optional, safe). Kotlin object added as "AndroidBridge":
+  document.addEventListener("contextmenu",function(e){e.preventDefault()});
      getDeviceSafetyStatus(): String | setLanguage(String) | speakNative(String) | stopNativeSpeech() | askLocalEngine(String)
      Native -> JS: window.onNativeEngineReply("text"), window.onNativeSpeechEnd() ===== */
   function has(n) { try { return !!(window.AndroidBridge && typeof window.AndroidBridge[n] === "function"); } catch (e) { return false; } }
