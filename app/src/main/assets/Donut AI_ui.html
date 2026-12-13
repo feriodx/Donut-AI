@@ -339,8 +339,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     else if (id === "test") speak("Donut voice test.");
     else if (id === "stop") stopSpeech();
     else if (id === "clrc") arm("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
-    else if (id === "clrs") arm("s", function () { lsDel(SK); loadAll(); applyS(); B("setLanguage", S.lang); toast("Settings cleared"); });
-  };
+    else if (id === "clrs") arm("s", function () { lsDel(SK); loadAll(); applyS(); B("setLanguage", S.lang); toast("Settings reset"); drawPage(); });
   $("page").onchange = function (e) { if (e.target.id === "lang") { S.lang = e.target.value; saveS(); B("setLanguage", S.lang); } };
 
   /* ===== Wiring ===== */
