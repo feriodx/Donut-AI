@@ -103,7 +103,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <script>
 (function () {
   "use strict";
-     getDeviceSafetyStatus(): String | setLanguage(String) | speakNative(String) | stopNativeSpeech() | askLocalEngine(String)
+   window.addEventListener("error",function(e){document.body.insertAdjacentHTML("beforeend",'<div style="position:fixed;bottom:70px;left:10px;right:10px;z-index:999;background:#500;color:#fff;padding:8px;font-size:12px;border-radius:8px">'+e.message+" @ "+e.lineno+"</div>')});                                                                             
+  getDeviceSafetyStatus(): String | setLanguage(String) | speakNative(String) | stopNativeSpeech() | askLocalEngine(String)
      Native -> JS: window.onNativeEngineReply("text"), window.onNativeSpeechEnd() ===== */
   function has(n) { try { return !!(window.AndroidBridge && typeof window.AndroidBridge[n] === "function"); } catch (e) { return false; } }
   function B(n, a) { try { if (has(n)) return window.AndroidBridge[n](a); } catch (e) {} return undefined; }
