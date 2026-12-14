@@ -318,7 +318,7 @@ window.onerror = function (m, u, l) {
     }
     $("page").innerHTML = h;
   }
-  function arm(k, fn) { if (!armed[k]) { armed[k] = 1; setTimeout(function () { armed[k] = 0; if (!$("set").hidden && stack[stack.length - 1] === "storage") drawPage(); }, 3000); drawPage(); return; } armed[k] = 0; fn(); drawPage(); }
+  function armAction(k, fn) { if (!armed[k]) { armed[k] = 1; setTimeout(function () { armed[k] = 0; if (!$("set").hidden && stack[stack.length - 1] === "storage") drawPage(); }, 3000); drawPage(); return; } armed[k] = 0; fn(); drawPage();}
   function openSet() { closeSide(); stack = ["main"]; $("set").hidden = false; drawPage(); }
   function setBack() { if (stack.length > 1) { stack.pop(); drawPage(); $("set").scrollTop = 0; } else { $("set").hidden = true; stack = []; } }
 
@@ -330,8 +330,8 @@ window.onerror = function (m, u, l) {
     else if (id === "rate") { var i = 0; RATES.forEach(function (r, k) { if (r[0] === S.rate) i = k; }); S.rate = RATES[(i + 1) % RATES.length][0]; saveS(); drawPage(); }
     else if (id === "test") speak("Donut voice test.");
     else if (id === "stop") stopSpeech();
-    else if (id === "clrc") arm("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
-    else if (id === "clrs") arm("s", function () { lsDel(SK); loadAll(); applyS(); B("setLanguage", S.lang); toast("Settings cleared"); });
+    else if (id === "clrc") armAction("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
+    else if (id === "clrs") armAction("s", function () { lsDel(SK); loadAll(); applyS(); B("setLanguage", S.lang); toast("Settings cleared"); });
   };
   $("page").onchange = function (e) { if (e.target.id === "lang") { S.lang = e.target.value; saveS(); B("setLanguage", S.lang); } };
 
