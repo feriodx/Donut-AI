@@ -146,14 +146,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
     var tk = []; raw.forEach(function (w) { tk.push(w); if (SYN[w]) SYN[w].split(" ").forEach(function (x) { tk.push(x); }); });
     if (!tk.length) return [];
     var sc = [];
-    G.forEach(function (g) {
-      var t = g.t.toLowerCase(), c = g.c.toLowerCase(), b = (g.s + " " + g.p.join(" ")).toLowerCase(), n = 0;
-      tk.forEach(function (w) { if (t.indexOf(w) >= 0) n += 3; if (c.indexOf(w) >= 0) n += 2; if (b.indexOf(w) >= 0) n += 1; });
-      if (n) sc.push([n, g]);
-    });
-    sc.sort(function (a, b) { return b[0] - a[0]; });
-    return sc.slice(0, 4).map(function (x) { return x[1]; });
-  }
+  G.forEach(function (g) {
+  var t = g.t.toLowerCase(), c = g.c.toLowerCase(), b = (g.s + " " + g.p.join(" ")).toLowerCase(), n = 0;
+  tk.forEach(function (w) { if (t.indexOf(w) >= 0) n += 3; if (c.indexOf(w) >= 0) n += 2; if (b.indexOf(w) >= 0) n += 1; });
+  if (n) sc.push([n, g]);
+});
+sc.sort(function (a, b) { return b[0] - a[0]; });
+return sc.slice(0, 4).map(function (x) { return x[1]; });
   function fmt(res) {
     return res.map(function (g) { return "**" + g.t + "**\n" + g.p.map(function (p) { return "• " + p; }).join("\n"); }).join("\n\n") +
       "\n\nGeneral reference only. Use your own judgment. In danger, call local emergency services.";
