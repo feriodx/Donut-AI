@@ -375,7 +375,7 @@ window.onerror = function (m, u, l) {
     return false;
   };
 
-  try { loadAll(); applyS(); if (chats.length) cur = chats[chats.length - 1].id; draw(); } catch (err) { toast("Init err: " + err.message); }
+    try { loadAll(); applyS(); if (chats.length) cur = chats[chats.length - 1].id; draw(); } catch (err) { document.body.insertAdjacentHTML("beforeend", "<div style='position:fixed;bottom:90px;left:10px;right:10px;background:#1f2937;color:#fff;padding:10px;border-radius:10px;z-index:99;font:12px monospace'>Init: " + err.message + "</div>"); }
 })();
 </script>
 </body>
