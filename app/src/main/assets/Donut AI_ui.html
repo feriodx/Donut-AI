@@ -215,7 +215,7 @@ window.onerror = function (m, u, l) {
         document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
         var ok = document.execCommand("copy"); document.body.removeChild(a); toast(ok ? "Copied" : "Copy not available");
           } catch (e) { toast("Copy not available"); } }
-  var arm = null, lp = null, lpFired = false, supUntil = 0;
+      var arm = null, lp = null, lpFired = false, supUntil = 0;
   function real(c) { return c.m.some(function (m) { return m.r === "u"; }); }
   function renderHist() {
     var f = ($("sq").value || "").toLowerCase();
