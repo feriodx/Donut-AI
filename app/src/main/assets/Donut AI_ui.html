@@ -211,10 +211,14 @@ window.onerror = function (m, u, l) {
   function copyText(t) {
     function fb() {
       try {
-        var a = document.createElement("textarea"); a.value = t; a.readOnly = true; a.style.cssText = "position:fixed;top:0;opacity:0";
+        var a = document.createElement("textarea");
+        a.value = t; a.readOnly = true;
+        a.style.cssText = "position:fixed;top:0;opacity:0";
         document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
-        var ok = document.execCommand("copy"); document.body.removeChild(a); toast(ok ? "Copied" : "Copy not available");
-          } catch (e) { toast("Copy not available"); } }
+        var ok = document.execCommand("copy");
+        document.body.removeChild(a);
+        toast(ok ? "Copied" : "Copy not available"); }
+    }
       var arm = null, lp = null, lpFired = false, supUntil = 0;
   function real(c) { return c.m.some(function (m) { return m.r === "u"; }); }
   function renderHist() {
@@ -231,7 +235,8 @@ window.onerror = function (m, u, l) {
     var c = session();
     if (!first && c && !c.m.length) { closeSide(); return; }
     c = { id: String(Date.now()), title: title || "New session", m: [] }; chats.push(c); cur = c.id; closeSide();
-    if (first) { c.m.push({ r: "b", t: first }); } saveC(); draw();
+    if (first) { c.m.push({ r: "b", t: first }); }
+    saveC(); draw();
   }
   function ask(text, q) {
     text = text.trim(); if (!text) return;
@@ -255,7 +260,7 @@ window.onerror = function (m, u, l) {
   };
   function onIn() { var t = $("in"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; $("send").disabled = !t.value.trim(); }
   function doSend() { var t = $("in"); if (!t.value.trim()) return; var v = t.value; t.value = ""; onIn(); ask(v); }
-  function openSide() { document.body.classList.add("open"); $("side").style.transition = "none"; }
+  function openSide() { document.body.classList.add("open"); }
   function closeSide() { document.body.classList.remove("open"); }
 
   var DOCS = {
@@ -286,7 +291,7 @@ window.onerror = function (m, u, l) {
   function rateName() { for (var i = 0; i < RATES.length; i++) if (RATES[i][0] === S.rate) return RATES[i][1]; return "Normal"; }
   function drawPage() {
     var pg = stack[stack.length - 1], h = "";
-    $("st").textContent = PT[pg];
+    $("st").textContent = PT[pg] || (DOCS[pg] ? DOCS[pg].title : "Settings");
     if (pg === "main") {
       h = '<div class="card"><div class="r" style="min-height:72px"><span><b style="font-size:1.15rem">Donut</b><br><span class="v">by Feriodx</span></span><span class="badge">Offline Edition</span></div></div>' +
         '<div class="card">' + link("General", "general") + link("Voice", "voice") + link("Storage &amp; Data", "storage") + "</div>" +
@@ -310,13 +315,23 @@ window.onerror = function (m, u, l) {
       h = '<div class="card">' + info("App", "Donut") + info("Version", "1.0") + info("By", "Feriodx") + "</div>" +
         '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
     } else {
-      var d = DOCS[pg]; h = '<div class="doc"><div class="dt">' + d.sub + " · Effective Date: December 8, 2026</div>";
-      d.items.forEach(function (it, i) { h += "<h3>" + (i + 1) + ". " + it[0] + "</h3><p>" + it[1] + "</p>"; });
-      h += "</div>";
+      var d = DOCS[pg];
+      if (d) {
+        h = '<div class="doc"><div class="dt">' + d.sub + " · Effective Date: December 8, 2026</div>";
+        d.items.forEach(function (it, i) { h += "<h3>" + (i + 1) + ". " + it[0] + "</h3><p>" + it[1] + "</p>"; });
+        h += "</div>";
+      }
     }
     $("page").innerHTML = h;
   }
-  function armAction(k, fn) { if (!armed[k]) { armed[k] = 1; setTimeout(function () { armed[k] = 0; if (!$("set").hidden && stack[stack.length - 1] === "storage") drawPage(); }, 3000); drawPage(); return; } armed[k] = 0; fn(); drawPage(); }
+  function armAction(k, fn) {
+    if (!armed[k]) {
+      armed[k] = 1;
+      setTimeout(function () { armed[k] = 0; if (!$("set").hidden && stack[stack.length - 1] === "storage") drawPage(); }, 3000);
+      drawPage(); return;
+    }
+    armed[k] = 0; fn(); drawPage();
+  }
   function openSet() { closeSide(); stack = ["main"]; $("set").hidden = false; drawPage(); }
   function setBack() { if (stack.length > 1) { stack.pop(); drawPage(); $("set").scrollTop = 0; } else { $("set").hidden = true; stack = []; } }
 
@@ -341,11 +356,12 @@ window.onerror = function (m, u, l) {
   function lpStart(e) { var r = e.target.closest("[data-row]"); if (!r) return; clearTimeout(lp); lp = setTimeout(function () { arm = r.dataset.row; lpFired = true; renderHist(); }, 500); }
   function lpEnd() { clearTimeout(lp); if (lpFired) { lpFired = false; supUntil = Date.now() + 400; } }
   var hs = $("hist");
-  hs.addEventListener("touchstart", lpStart, { passive: true }); hs.addEventListener("mousedown", lpStart);
+  hs.addEventListener("touchstart", lpStart, { passive: true });
+  hs.addEventListener("mousedown", lpStart);
   ["touchend", "touchcancel", "mouseup"].forEach(function (ev) { hs.addEventListener(ev, lpEnd); });
   hs.addEventListener("touchmove", function () { clearTimeout(lp); }, { passive: true });
   $("in").oninput = onIn; $("send").onclick = doSend; $("stop").onclick = stopSpeech;
-  $("menu").onclick = function () { document.body.classList.add("open"); }; $("scrim").onclick = closeSide;
+  $("menu").onclick = openSide; $("scrim").onclick = closeSide;
   $("newB").onclick = function () { newSession(); }; $("newS").onclick = function () { newSession(); };
   $("gearS").onclick = openSet; $("back").onclick = setBack;
   $("side").onclick = function (e) {
@@ -353,17 +369,27 @@ window.onerror = function (m, u, l) {
     var b = e.target.closest("[data-sc]"), h = e.target.closest("[data-h]"), x = e.target.closest("[data-x]");
     if (arm && !x) { arm = null; renderHist(); }
     if (x) {
-      var id = x.dataset.x; arm = null; chats = chats.filter(function (c) { return c.id !== id; });
+      var id = x.dataset.x; arm = null;
+      chats = chats.filter(function (c) { return c.id !== id; });
       if (cur === id) cur = chats.length ? chats[chats.length - 1].id : null;
       saveC(); draw(); return;
     }
-    if (b) { var s = SC[b.dataset.sc], list = s[1].map(function (cat) { return "**" + cat + "**\n" + G.filter(function (g) { return g.c === cat; }).map(function (g) { return "• " + g.t; }).join("\n"); }).join("\n\n"); newSession(s[0], s[0] + " topics in the offline guide:\n\n" + list + "\n\nType a topic or question to read it."); }
-    else if (h) { cur = h.dataset.h; closeSide(); draw(); }
+    if (b) {
+      var s = SC[b.dataset.sc];
+      var list = s[1].map(function (cat) {
+        return "**" + cat + "**\n" + G.filter(function (g) { return g.c === cat; }).map(function (g) { return "• " + g.t; }).join("\n");
+      }).join("\n\n");
+      newSession(s[0], s[0] + " topics in the offline guide:\n\n" + list + "\n\nType a topic or question to read it.");
+    } else if (h) { cur = h.dataset.h; closeSide(); draw(); }
   };
   $("msgs").onclick = function (e) {
     var st = e.target.closest("[data-st]"), a = e.target.closest("[data-a]");
     if (st) { var s = STARTERS[+st.dataset.st]; ask(s[0], s[1]); }
-    else if (a) { var m = session().m[+a.dataset.i]; if (a.dataset.a === "s") speak(m.t); else copyText(m.t.replace(/\*\*/g, "")); }
+    else if (a) {
+      var c = session(); if (!c) return;
+      var m = c.m[+a.dataset.i]; if (!m) return;
+      if (a.dataset.a === "s") speak(m.t); else copyText(m.t.replace(/\*\*/g, ""));
+    }
   };
   window.donutBack = function () {
     if (!$("set").hidden) { setBack(); return true; }
