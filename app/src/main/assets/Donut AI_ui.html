@@ -141,16 +141,16 @@ window.onerror = function (m, u, l) {
     [5,"Fire safety","Small fires, fully controlled.","Clear a bare patch and keep water or soil nearby.|Never cook or burn fuel inside a tent or closed room: carbon monoxide is deadly.|Put the fire fully out and check it is cold."],
     [6,"Documents and money","Keep copies in separate places.","Keep offline copies of passport, visa and insurance.|Carry some cash split between two places.|Write emergency contacts on paper."],
     [6,"Health and medicine","Carry what you need.","Carry medicine in its original packaging.|Check entry and vaccine rules from official sources.|Know where the nearest clinic is."],
-    [6,"Personal safety","Simple habits prevent most trouble.","Share your plans with someone you trust.|Avoid showing valuables and keep a spare card hidden.|Know where your embassy or consulate is."]
+    [6,"Personal safety","Simple habits prevent most trouble.","Share your plans with someone you trust.|Avoid showing valuables and keep a spare card hidden.|Know where your embassy or consulate is."],
+    [6,"Basic emergency kit","Small, light and useful.","Torch and spare batteries, plus a power bank.|Whistle, small mirror and a bright cloth for signalling.|Basic first aid supplies and any personal medicine.|Water, snacks, matches or a lighter in a waterproof bag, and a paper map."]
   ];
-  RAW.push([6,"Basic emergency kit","Small, light and useful.","Torch and spare batteries, plus a power bank.|Whistle, small mirror and a bright cloth for signalling.|Basic first aid supplies and any personal medicine.|Water, snacks, matches or a lighter in a waterproof bag, and a paper map."]);
   var G = RAW.map(function (g) { return { c: CATS[g[0]], t: g[1], s: g[2], p: g[3].split("|") }; });
-
-  var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", freeze: "cold", phone: "battery", charge: "battery", bleed: "bleeding", blood: "bleeding", burn: "burns", hurt: "first aid", injury: "first aid", pack: "kit", passport: "documents", docs: "documents", eat: "food", map: "navigation", gps: "navigation", sos: "emergency", help: "signal", rescue: "signal" };
+var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", freeze: "cold", phone: "battery", charge: "battery", bleed: "bleeding", blood: "bleeding", burn: "burns", hurt: "first aid", injury: "first aid", pack: "kit", passport: "documents", docs: "documents", eat: "food", map: "navigation", gps: "navigation", sos: "emergency", help: "signal", rescue: "signal" };
   var STOP = { the: 1, and: 1, how: 1, what: 1, can: 1, you: 1, for: 1, are: 1, with: 1, but: 1, not: 1, from: 1, this: 1, that: 1, tips: 1, basics: 1, offline: 1 };
   function search(q) {
     var raw = q.toLowerCase().split(/\s+/).map(function (w) { return w.replace(/[^a-z0-9]/g, ""); }).filter(function (w) { return w.length > 1 && !STOP[w]; });
-    var tk = []; raw.forEach(function (w) { tk.push(w); if (SYN[w]) SYN[w].split(" ").forEach(function (x) { tk.push(x); }); });
+    var tk = [];
+    raw.forEach(function (w) { tk.push(w); if (SYN[w]) SYN[w].split(" ").forEach(function (x) { tk.push(x); }); });
     if (!tk.length) return [];
     var sc = [];
     G.forEach(function (g) {
@@ -178,13 +178,22 @@ window.onerror = function (m, u, l) {
     try { chats = JSON.parse(ls(CK) || "[]"); if (!Array.isArray(chats)) chats = []; } catch (e) { chats = []; }
   }
   function saveS() { lsSet(SK, JSON.stringify(S)); }
-  function saveC() { chats = chats.filter(function (c) { return real(c) || c.id === cur; }).slice(-20); chats.forEach(function (c) { c.m = c.m.slice(-40); }); lsSet(CK, JSON.stringify(chats.filter(real))); }
+  function saveC() {
+    chats = chats.filter(function (c) { return real(c) || c.id === cur; }).slice(-20);
+    chats.forEach(function (c) { c.m = c.m.slice(-40); });
+    lsSet(CK, JSON.stringify(chats.filter(real)));
+  }
   function applyS() { document.body.setAttribute("data-size", S.size); document.body.classList.toggle("hc", !!S.hc); }
   function session() { for (var i = 0; i < chats.length; i++) if (chats[i].id === cur) return chats[i]; return null; }
   var toastEl, tt;
   function toast(m) {
-    if (!toastEl) { toastEl = document.createElement("div"); toastEl.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2c2c2c;padding:10px 18px;border-radius:18px;z-index:40"; document.body.appendChild(toastEl); }
-    toastEl.textContent = m; toastEl.style.display = "block"; clearTimeout(tt); tt = setTimeout(function () { toastEl.style.display = "none"; }, 1800);
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2c2c2c;padding:10px 18px;border-radius:18px;z-index:40";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = m; toastEl.style.display = "block"; clearTimeout(tt);
+    tt = setTimeout(function () { toastEl.style.display = "none"; }, 1800);
   }
 
   var P = { menu: '<path d="M4 8h16M4 16h10"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', back: '<path d="M19 12H5M12 19l-7-7 7-7"/>', chev: '<path d="M9 6l6 6-6 6"/>', send: '<path d="M12 19V5M5 12l7-7 7 7"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', speak: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', flame: '<path d="M12 3c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', kit: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M12 12v4M10 14h4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>' };
@@ -198,14 +207,18 @@ window.onerror = function (m, u, l) {
     try {
       if (has("speakNative")) { B("setLanguage", S.lang); B("speakNative", text); setSpeaking(true); return; }
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = S.lang; u.rate = S.rate;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text); u.lang = S.lang; u.rate = S.rate;
         u.onend = u.onerror = function () { setSpeaking(false); };
         window.speechSynthesis.speak(u); setSpeaking(true); return;
       }
     } catch (e) {}
     toast("Text-to-speech is not available on this device");
   }
-  function stopSpeech() { try { if (has("stopNativeSpeech")) B("stopNativeSpeech"); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} setSpeaking(false); }
+  function stopSpeech() {
+    try { if (has("stopNativeSpeech")) B("stopNativeSpeech"); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    setSpeaking(false);
+  }
   window.onNativeSpeechEnd = function () { setSpeaking(false); };
 
   function copyText(t) {
@@ -217,9 +230,52 @@ window.onerror = function (m, u, l) {
         document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
         var ok = document.execCommand("copy");
         document.body.removeChild(a);
-        toast(ok ? "Copied" : "Copy not available"); }
+        toast(ok ? "Copied" : "Copy not available");
+      } catch (e) { toast("Copy not available"); }
     }
-      var arm = null, lp = null, lpFired = false, supUntil = 0;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { toast("Copied"); }, fb);
+        return;
+      }
+    } catch (e) {}
+    fb();
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderMsgs() {
+    var c = session(), el = $("msgs");
+    if (!c || !c.m.length) {
+      el.innerHTML = '<div id="empty"><h2>Donut</h2><p>Offline guide for travel and survival</p><div class="chips">' +
+        STARTERS.map(function (s, i) { return '<button class="chip" data-st="' + i + '">' + esc(s[0]) + "</button>"; }).join("") +
+        "</div></div>";
+      return;
+    }
+    el.innerHTML = c.m.map(function (m, i) {
+      var u = m.r === "u";
+      var body = esc(m.t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+      var acts = u ? "" : '<div class="ac"><button data-a="s" data-i="' + i + '" aria-label="Speak">' + ic("speak") + '</button><button data-a="c" data-i="' + i + '" aria-label="Copy">' + ic("copy") + "</button></div>";
+      return '<div class="m ' + (u ? "u" : "b") + '"><div style="max-width:100%"><div class="bb">' + body + "</div>" + acts + "</div></div>";
+    }).join("");
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function startVoice() {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) { toast("Voice input is not available on this device"); return; }
+    try {
+      var r = new R();
+      r.lang = S.lang; r.interimResults = false;
+      r.onresult = function (e) { $("in").value = e.results[0][0].transcript; onIn(); };
+      r.onerror = function () { toast("Voice input failed"); };
+      r.start();
+    } catch (e) { toast("Voice input is not available"); }
+  }
+
+  var arm = null, lp = null, lpFired = false, supUntil = 0;
   function real(c) { return c.m.some(function (m) { return m.r === "u"; }); }
   function renderHist() {
     var f = ($("sq").value || "").toLowerCase();
@@ -234,7 +290,8 @@ window.onerror = function (m, u, l) {
   function newSession(title, first) {
     var c = session();
     if (!first && c && !c.m.length) { closeSide(); return; }
-    c = { id: String(Date.now()), title: title || "New session", m: [] }; chats.push(c); cur = c.id; closeSide();
+    c = { id: String(Date.now()), title: title || "New session", m: [] };
+    chats.push(c); cur = c.id; closeSide();
     if (first) { c.m.push({ r: "b", t: first }); }
     saveC(); draw();
   }
@@ -247,23 +304,25 @@ window.onerror = function (m, u, l) {
     if (res.length) push("b", fmt(res));
     else if (has("askLocalEngine")) {
       waiting = true; B("askLocalEngine", text);
-      clearTimeout(waitT); waitT = setTimeout(function () { if (waiting) { waiting = false; push("b", NOPE); draw(); } }, 15000);
+      clearTimeout(waitT);
+      waitT = setTimeout(function () { if (waiting) { waiting = false; push("b", NOPE); draw(); } }, 15000);
     } else push("b", NOPE);
     draw();
   }
   window.onNativeEngineReply = function (t) {
     try {
-      clearTimeout(waitT); if (!session() || !t) { waiting = false; return; }
+      clearTimeout(waitT);
+      if (!session() || !t) { waiting = false; return; }
       var last = session().m[session().m.length - 1];
-      push("b", (waiting || !last || last.r === "u" ? "" : "Offline engine:\n") + String(t)); waiting = false; draw();
+      push("b", (waiting || !last || last.r === "u" ? "" : "Offline engine:\n") + String(t));
+      waiting = false; draw();
     } catch (e) { waiting = false; }
   };
   function onIn() { var t = $("in"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; $("send").disabled = !t.value.trim(); }
   function doSend() { var t = $("in"); if (!t.value.trim()) return; var v = t.value; t.value = ""; onIn(); ask(v); }
   function openSide() { document.body.classList.add("open"); }
   function closeSide() { document.body.classList.remove("open"); }
-
-  var DOCS = {
+var DOCS = {
     privacy: { title: "Privacy Policy", sub: "Donut (by Feriodx)", items: [
       ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, settings (such as language, voice/TTS options, and cached guide data) are stored locally on your device."],
       ["No Unnecessary Data Collection", "We do not sell your personal data. Unless you explicitly use an online feature or external link, your local interactions remain on your device."],
