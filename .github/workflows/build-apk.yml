@@ -42,8 +42,8 @@ jobs:
           class Validator(HTMLParser):
               pass
           Validator().feed(source)
-          scripts = re.findall(r"<script[^>]*>([\\s\\S]*?)</script>", source, re.IGNORECASE)
-          Path("/tmp/donut-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", source, re.IGNORECASE)
+          Path("/tmp/donut-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           print(f"HTML parsed; extracted {len(scripts)} inline scripts")
           PY
           node --check /tmp/donut-inline.js
