@@ -26,7 +26,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .m.u>div{width:max-content;max-width:85%;min-width:0}
 .bb{display:block;overflow-wrap:break-word;word-break:normal;white-space:pre-wrap;max-width:100%;min-width:0}
 #mic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mut)}
-.m.u .bb{background:var(--c2);padding:10px 16px;border-radius:22px;max-width:85%;width:fit-content}
+.m.u .bb{background:var(--c2);padding:10px 16px;border-radius:22px;max-width:100%;min-width:0;width:fit-content}
 .ac{display:flex;gap:2px;margin-top:6px;color:var(--mut)}
 .ac button{width:38px;height:38px;display:grid;place-items:center;border-radius:10px}.ac svg{width:18px;height:18px}
 #empty{max-width:760px;margin:11vh auto 0;text-align:center}
@@ -121,7 +121,7 @@ window.onerror = function (m, u, l) {
   function B(n, a) { try { if (has(n)) return window.AndroidBridge[n](a); } catch (e) {} return undefined; }
   var $ = function (i) { return document.getElementById(i); };
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   var CATS = ["Water", "Shelter", "Navigation", "Signals & Power", "First Aid", "Food & Fire", "Travel Prep"];
@@ -176,14 +176,31 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   var S = {}, chats = [], cur = null, speaking = false, waitT = null, waiting = false;
   function loadAll() {
     for (var k in DEF) S[k] = DEF[k];
-    try { var o = JSON.parse(ls(SK) || "{}"); for (var k2 in o) if (k2 in DEF) S[k2] = o[k2]; } catch (e) {}
-    try { chats = JSON.parse(ls(CK) || "[]"); if (!Array.isArray(chats)) chats = []; } catch (e) { chats = []; }
+    try {
+      var o = JSON.parse(ls(SK) || "{}");
+      if (o && typeof o === "object" && !Array.isArray(o)) {
+        if (["s", "m", "l"].indexOf(o.size) >= 0) S.size = o.size;
+        if (typeof o.hc === "boolean") S.hc = o.hc;
+        if (typeof o.lang === "string" && LANGS.some(function (x) { return x[0] === o.lang; })) S.lang = o.lang;
+        if (typeof o.rate === "number" && RATES.some(function (x) { return x[0] === o.rate; })) S.rate = o.rate;
+      }
+    } catch (e) {}
+    try {
+      var raw = JSON.parse(ls(CK) || "[]");
+      chats = Array.isArray(raw) ? raw.filter(function (c) {
+        return c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.m);
+      }).map(function (c) {
+        return { id: c.id, title: c.title.slice(0, 120), m: c.m.filter(function (m) {
+          return m && (m.r === "u" || m.r === "b") && typeof m.t === "string";
+        }).slice(-40).map(function (m) { return { r: m.r, t: m.t.slice(0, 12000) }; }) };
+      }).slice(-20) : [];
+    } catch (e) { chats = []; }
   }
-  function saveS() { lsSet(SK, JSON.stringify(S)); }
+  function saveS() { if (!lsSet(SK, JSON.stringify(S))) toast("Could not save settings on this device"); }
   function saveC() {
     chats = chats.filter(function (c) { return real(c) || c.id === cur; }).slice(-20);
     chats.forEach(function (c) { c.m = c.m.slice(-40); });
-    lsSet(CK, JSON.stringify(chats.filter(real)));
+    if (!lsSet(CK, JSON.stringify(chats.filter(real)))) toast("Storage is full; chat history may not be saved");
   }
   function applyS() { document.body.setAttribute("data-size", S.size); document.body.classList.toggle("hc", !!S.hc); }
   function session() { for (var i = 0; i < chats.length; i++) if (chats[i].id === cur) return chats[i]; return null; }
@@ -207,7 +224,7 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   function speak(text) {
     text = text.replace(/\*\*/g, "").replace(/• /g, "");
     try {
-      if (has("speakNative")) { B("setLanguage", S.lang); B("speakNative", text); setSpeaking(true); return; }
+      if (has("speakNative")) { B("setLanguage", S.lang); B("setSpeechRate", String(S.rate)); B("speakNative", text); setSpeaking(true); return; }
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text); u.lang = S.lang; u.rate = S.rate;
@@ -266,25 +283,22 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   }
 
   function startVoice() {
-    var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!R) { toast("Voice input is not available on this device"); return; }
-    try {
-      var r = new R();
-      r.lang = S.lang; r.interimResults = false;
-      r.onresult = function (e) { $("in").value = e.results[0][0].transcript; onIn(); };
-      r.onerror = function () { toast("Voice input failed"); };
-      r.start();
-    } catch (e) { toast("Voice input is not available"); }
+    toast("Offline voice input is not configured yet. Please type your question.");
   }
 
   var arm = null, lp = null, lpFired = false, supUntil = 0;
   function real(c) { return c.m.some(function (m) { return m.r === "u"; }); }
   function renderHist() {
     var f = ($("sq").value || "").toLowerCase();
-    var list = chats.filter(function (c) { return real(c) && (!f || c.title.toLowerCase().indexOf(f) >= 0); }).reverse();
+    var list = chats.filter(function (c) {
+      if (!real(c)) return false;
+      if (!f) return true;
+      return c.title.toLowerCase().indexOf(f) >= 0 || c.m.some(function (m) { return m.t.toLowerCase().indexOf(f) >= 0; });
+    }).reverse();
     $("chl").hidden = !list.length;
     $("hist").innerHTML = list.map(function (c) {
-      return '<div class="ci' + (c.id === cur ? " on" : "") + (arm === c.id ? " arm" : "") + '" data-row="' + c.id + '"><button class="t" data-h="' + c.id + '">' + esc(c.title) + '</button><button class="x" data-x="' + c.id + '">Delete</button></div>';
+      var id = esc(c.id);
+      return '<div class="ci' + (c.id === cur ? " on" : "") + (arm === c.id ? " arm" : "") + '" data-row="' + id + '"><button class="t" data-h="' + id + '">' + esc(c.title) + '</button><button class="x" data-x="' + id + '">Delete</button></div>';
     }).join("");
   }
   function draw() { renderMsgs(); renderHist(); }
@@ -292,7 +306,7 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   function newSession(title, first) {
     var c = session();
     if (!first && c && !c.m.length) { closeSide(); return; }
-    c = { id: String(Date.now()), title: title || "New session", m: [] };
+    c = { id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8), title: title || "New session", m: [] };
     chats.push(c); cur = c.id; closeSide();
     if (first) { c.m.push({ r: "b", t: first }); }
     saveC(); draw();
