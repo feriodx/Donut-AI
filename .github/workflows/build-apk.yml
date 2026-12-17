@@ -1,4 +1,4 @@
-name: Build Donut AI APK
+name: Build Donut APK
 
 on:
   push:
@@ -105,7 +105,7 @@ jobs:
       - name: Upload installable debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: donut-ai-debug-apk
+          name: donut-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
