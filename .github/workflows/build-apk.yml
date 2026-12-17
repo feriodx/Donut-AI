@@ -2,7 +2,7 @@ name: Build Donut AI APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ "**" ]
   workflow_dispatch:
 
 jobs:
@@ -79,4 +79,6 @@ jobs:
         with:
           name: donut-ai-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
           
