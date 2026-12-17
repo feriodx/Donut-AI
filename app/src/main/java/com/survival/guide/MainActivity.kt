@@ -66,7 +66,15 @@ class MainActivity : Activity() {
                 mediaPlaybackRequiresUserGesture = true
             }
 
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: android.webkit.WebResourceRequest?
+                ): Boolean {
+                    val destination = request?.url?.toString() ?: return true
+                    return !destination.startsWith("file:///android_asset/")
+                }
+            }
             addJavascriptInterface(NativeEngineBridge(this@MainActivity, this), "AndroidBridge")
             loadUrl("file:///android_asset/Donut%20AI_ui.html")
         }
@@ -155,7 +163,10 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         tts?.stop()
-        if (this::webView.isInitialized) webView.onPause()
+        if (this::webView.isInitialized) {
+            webView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
+            webView.onPause()
+        }
     }
 
     override fun onResume() {
