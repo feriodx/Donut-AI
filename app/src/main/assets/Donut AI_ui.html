@@ -374,7 +374,7 @@ var DOCS = {
         var js = JSON.parse(has("getDeviceSafetyStatus") ? String(B("getDeviceSafetyStatus")) : "{}");
         st = (js.offline ? "Offline" : "Online") +
           " • Thermal: " + (js.thermalLabel || "unknown") +
-          " • AI engine: " + (js.engineConnected ? "connected" : "not connected");
+          " • Local engine: " + (js.engineConnected ? "connected" : "not connected");
         ram = js.availableMemoryMb == null ? "Not available" : js.availableMemoryMb + " MB";
         threads = js.recommendedThreads || "Not available";
       } catch (e) {}
