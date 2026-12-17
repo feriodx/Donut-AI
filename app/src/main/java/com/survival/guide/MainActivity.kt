@@ -2,6 +2,8 @@ package com.survival.guide
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
+import android.os.PowerManager
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -162,10 +164,42 @@ class MainActivity : Activity() {
     ) {
         @JavascriptInterface
         fun getDeviceSafetyStatus(): String {
+            val manager = activity.getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            val memory = ActivityManager.MemoryInfo()
+            manager.getMemoryInfo(memory)
+            val power = activity.getSystemService(POWER_SERVICE) as PowerManager
+
+            val thermal = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                power.currentThermalStatus
+            } else {
+                -1
+            }
+            val thermalName = when (thermal) {
+                PowerManager.THERMAL_STATUS_NONE -> "normal"
+                PowerManager.THERMAL_STATUS_LIGHT -> "light"
+                PowerManager.THERMAL_STATUS_MODERATE -> "moderate"
+                PowerManager.THERMAL_STATUS_SEVERE -> "severe"
+                PowerManager.THERMAL_STATUS_CRITICAL -> "critical"
+                PowerManager.THERMAL_STATUS_EMERGENCY -> "emergency"
+                PowerManager.THERMAL_STATUS_SHUTDOWN -> "shutdown"
+                else -> "unavailable"
+            }
+            val threadHint = when {
+                manager.isLowRamDevice || memory.availMem < 512L * 1024L * 1024L -> 1
+                memory.availMem < 1024L * 1024L * 1024L -> 2
+                thermal >= PowerManager.THERMAL_STATUS_MODERATE -> 1
+                else -> 2
+            }
+
             return JSONObject()
                 .put("offline", true)
-                .put("kernelGuard", "active")
-                .put("threadsCap", 4)
+                .put("engineConnected", false)
+                .put("thermalStatus", thermal)
+                .put("thermalLabel", thermalName)
+                .put("availableMemoryMb", memory.availMem / (1024 * 1024))
+                .put("lowMemory", memory.lowMemory)
+                .put("lowRamDevice", manager.isLowRamDevice)
+                .put("recommendedThreads", threadHint)
                 .put("activeLang", currentLangCode)
                 .toString()
         }
@@ -205,19 +239,9 @@ class MainActivity : Activity() {
         fun stopNativeSpeech() {
             activity.runOnUiThread {
                 try {
-                    tts?.setOnUtteranceProgressListener(null)
                     tts?.stop()
-                    tts?.shutdown()
-                } catch (_: Exception) {}
-                tts = null
-                ttsReady = false
-                tts = TextToSpeech(activity) { status ->
-                    if (status == TextToSpeech.SUCCESS) {
-                        val locale = Locale.forLanguageTag(currentLangCode)
-                        tts?.language = locale
-                        tts?.setSpeechRate(1.0f)
-                        ttsReady = true
-                    }
+                } catch (_: Exception) {
+                    // Keep the TTS engine alive; it is released in onDestroy().
                 }
                 targetWebView.evaluateJavascript(
                     "window.onNativeSpeechEnd && window.onNativeSpeechEnd();",
@@ -230,7 +254,7 @@ class MainActivity : Activity() {
         fun askLocalEngine(query: String) {
             activity.runOnUiThread {
                 val reply = JSONObject.quote(
-                    "Donut offline guide active (${query.trim()}). Check Water, Shelter, Navigation, Signals & Power, First Aid, Food & Fire, or Travel Prep."
+                    "Donut's offline app structure is ready. The local AI model has not been connected yet, so no AI inference was started. Connect the on-device engine when it is ready."
                 )
                 val js = "window.onNativeEngineReply && window.onNativeEngineReply($reply);"
                 targetWebView.evaluateJavascript(js, null)
