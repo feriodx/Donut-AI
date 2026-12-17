@@ -1,4 +1,4 @@
-# Donut AI — creator-recorded English voice-over
+# Donut — creator-recorded English voice-over
 
 The current build intentionally contains no text-to-speech or speech-recognition implementation. It does not synthesize speech or use an online voice service.
 
