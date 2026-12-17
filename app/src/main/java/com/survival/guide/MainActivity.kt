@@ -3,6 +3,7 @@ package com.survival.guide
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.Intent
 import android.os.PowerManager
 import android.graphics.Color
 import android.os.Bundle
@@ -192,6 +193,20 @@ class MainActivity : Activity() {
         private val activity: Activity
     ) {
         @JavascriptInterface
+        fun shareText(text: String): Boolean {
+            if (text.isBlank()) return false
+            val safeText = text.take(5000)
+            activity.runOnUiThread {
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, safeText)
+                }
+                activity.startActivity(Intent.createChooser(sendIntent, "Share Donut report"))
+            }
+            return true
+        }
+
+        @JavascriptInterface
         fun getDeviceSafetyStatus(): String {
             val manager = activity.getSystemService(ACTIVITY_SERVICE) as ActivityManager
             val memory = ActivityManager.MemoryInfo()
@@ -229,6 +244,9 @@ class MainActivity : Activity() {
                 .put("lowMemory", memory.lowMemory)
                 .put("lowRamDevice", manager.isLowRamDevice)
                 .put("recommendedThreads", threadHint)
+                .put("androidSdk", Build.VERSION.SDK_INT)
+                .put("deviceModel", Build.MANUFACTURER + " " + Build.MODEL)
+                .put("appVersion", activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: "unknown")
                 .toString()
         }
     }
