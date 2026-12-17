@@ -102,7 +102,7 @@ window.onerror = function (m, u, l) {
   <header><button class="ib" id="menu" aria-label="Menu"></button><span class="pill">Donut AI</span><button class="ib" id="newB" aria-label="New session"></button></header>
   <main id="msgs"></main>
   <div id="comp"><div class="box">
-    <textarea id="in" rows="1" placeholder="Ask Donut offline guide..."></textarea>
+    <textarea id="in" rows="1" maxlength="1000" placeholder="Ask Donut offline guide..."></textarea>
     <button id="send" aria-label="Send" disabled></button>
   </div></div>
 </div>
@@ -304,7 +304,12 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
     draw();
   }
   function onIn() { var t = $("in"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; $("send").disabled = !t.value.trim(); }
-  function doSend() { var t = $("in"); if (!t.value.trim()) return; var v = t.value; t.value = ""; onIn(); ask(v); }
+  function doSend() {
+    var t = $("in"), v = t.value.trim();
+    if (!v) return;
+    if (v.length > 1000) { toast("Please keep each message under 1,000 characters."); return; }
+    t.value = ""; onIn(); ask(v);
+  }
   function openSide() { document.body.classList.add("open"); }
   function closeSide() { document.body.classList.remove("open"); }
 var DOCS = {
