@@ -150,15 +150,27 @@ window.onerror = function (m, u, l) {
 var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", freeze: "cold", phone: "battery", charge: "battery", bleed: "bleeding", blood: "bleeding", burn: "burns", hurt: "first aid", injury: "first aid", pack: "kit", passport: "documents", docs: "documents", eat: "food", map: "navigation", gps: "navigation", sos: "emergency", help: "signal", rescue: "signal" };
   var STOP = { the: 1, and: 1, how: 1, what: 1, can: 1, you: 1, for: 1, are: 1, with: 1, but: 1, not: 1, from: 1, this: 1, that: 1, tips: 1, basics: 1, offline: 1 };
   function search(q) {
-    var raw = q.toLowerCase().split(/\s+/).map(function (w) { return w.replace(/[^a-z0-9]/g, ""); }).filter(function (w) { return w.length > 1 && !STOP[w]; });
+    var raw = String(q || "").toLowerCase().match(/[a-z0-9]+/g) || [];
     var tk = [];
-    raw.forEach(function (w) { tk.push(w); if (SYN[w]) SYN[w].split(" ").forEach(function (x) { tk.push(x); }); });
+    raw.forEach(function (w) {
+      if (w.length > 1 && !STOP[w]) {
+        tk.push(w);
+        if (SYN[w]) SYN[w].split(" ").forEach(function (x) { tk.push(x); });
+      }
+    });
     if (!tk.length) return [];
     var sc = [];
     G.forEach(function (g) {
-      var t = g.t.toLowerCase(), c = g.c.toLowerCase(), b = (g.s + " " + g.p.join(" ")).toLowerCase(), n = 0;
-      tk.forEach(function (w) { if (t.indexOf(w) >= 0) n += 3; if (c.indexOf(w) >= 0) n += 2; if (b.indexOf(w) >= 0) n += 1; });
-      if (n) sc.push([n, g]);
+      var title = (g.t.toLowerCase().match(/[a-z0-9]+/g) || []);
+      var category = (g.c.toLowerCase().match(/[a-z0-9]+/g) || []);
+      var body = ((g.s + " " + g.p.join(" ")).toLowerCase().match(/[a-z0-9]+/g) || []);
+      var score = 0;
+      tk.forEach(function (w) {
+        if (title.indexOf(w) >= 0) score += 5;
+        else if (category.indexOf(w) >= 0) score += 3;
+        else if (body.indexOf(w) >= 0) score += 1;
+      });
+      if (score >= 3) sc.push([score, g]);
     });
     sc.sort(function (a, b) { return b[0] - a[0]; });
     return sc.slice(0, 4).map(function (x) { return x[1]; });
@@ -167,13 +179,13 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
     return res.map(function (g) { return "**" + g.t + "**\n" + g.p.map(function (p) { return "• " + p; }).join("\n"); }).join("\n\n") +
       "\n\nGeneral reference only. Use your own judgment. In danger, call local emergency services.";
   }
-  var NOPE = "I could not find that in the offline guide. Try words like water, shelter, lost, signal, battery, bleeding, burns, fire, food, money or kit.";
+  var NOPE = "I couldn't find a matching topic in the built-in offline guide. Try a topic such as water, shelter, getting lost, signals, battery, first aid, bleeding, burns, food, fire or travel preparation. The local AI engine has not been connected yet.";
   var SC = { travel: ["Travel", ["Travel Prep", "Navigation"]], survival: ["Survival", ["Water", "Shelter", "Food & Fire", "First Aid"]], offline: ["Offline Prep", ["Signals & Power", "Navigation", "Travel Prep"]] };
   var STARTERS = [["Offline Water & Shelter", "water shelter"], ["Lost Signal Checklist", "lost signal"], ["Travel First Aid Basics", "first aid travel"], ["Emergency Kit", "emergency kit"]];
 
   var CK = "donut_chats_v1", SK = "donut_settings_v1";
   var DEF = { size: "m", hc: false, lang: "en-US", rate: 1 };
-  var S = {}, chats = [], cur = null, speaking = false, waitT = null, waiting = false;
+  var S = {}, chats = [], cur = null, speaking = false;
   function loadAll() {
     for (var k in DEF) S[k] = DEF[k];
     try {
@@ -222,22 +234,10 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   var RATES = [[0.8, "Slow"], [1, "Normal"], [1.25, "Fast"]];
   function setSpeaking(v) { speaking = v; $("stop").hidden = !v; }
   function speak(text) {
-    text = text.replace(/\*\*/g, "").replace(/• /g, "");
-    try {
-      if (has("speakNative")) { B("setLanguage", S.lang); B("setSpeechRate", String(S.rate)); B("speakNative", text); setSpeaking(true); return; }
-      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text); u.lang = S.lang; u.rate = S.rate;
-        u.onend = u.onerror = function () { setSpeaking(false); };
-        window.speechSynthesis.speak(u); setSpeaking(true); return;
-      }
-    } catch (e) {}
-    toast("Text-to-speech is not available on this device");
-  }
-  function stopSpeech() {
-    try { if (has("stopNativeSpeech")) B("stopNativeSpeech"); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     setSpeaking(false);
+    toast("Your English voice recordings have not been added yet.");
   }
+  function stopSpeech() { setSpeaking(false); }
   window.onNativeSpeechEnd = function () { setSpeaking(false); };
 
   function copyText(t) {
@@ -318,22 +318,9 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
     push("u", text);
     var res = search(q || text);
     if (res.length) push("b", fmt(res));
-    else if (has("askLocalEngine")) {
-      waiting = true; B("askLocalEngine", text);
-      clearTimeout(waitT);
-      waitT = setTimeout(function () { if (waiting) { waiting = false; push("b", NOPE); draw(); } }, 15000);
-    } else push("b", NOPE);
+    else push("b", NOPE);
     draw();
   }
-  window.onNativeEngineReply = function (t) {
-    try {
-      clearTimeout(waitT);
-      if (!session() || !t) { waiting = false; return; }
-      var last = session().m[session().m.length - 1];
-      push("b", (waiting || !last || last.r === "u" ? "" : "Offline engine:\n") + String(t));
-      waiting = false; draw();
-    } catch (e) { waiting = false; }
-  };
   function onIn() { var t = $("in"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; $("send").disabled = !t.value.trim(); }
   function doSend() { var t = $("in"); if (!t.value.trim()) return; var v = t.value; t.value = ""; onIn(); ask(v); }
   function openSide() { document.body.classList.add("open"); }
@@ -376,10 +363,8 @@ var DOCS = {
       h = '<div class="card">' + row("", "Text size", nm[S.size], "size") + '<button class="r" data-id="hc"><span>High contrast</span><span class="sw' + (S.hc ? " on" : "") + '"><i></i></span></button>' + info("Theme", "Dark") + info("Offline mode", "On") + "</div>" +
         '<p class="nt">Donut works without internet. The guide is stored inside the app.</p>';
     } else if (pg === "voice") {
-      h = '<div class="card"><div class="r"><span>Language</span><select id="lang">' + LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === S.lang ? " selected" : "") + ">" + l[1] + "</option>"; }).join("") + "</select></div>" +
-        row("", "Speech speed", rateName(), "rate") + row("a", "Test voice", undefined, "test") + row("", "Stop voice", undefined, "stop") + "</div>" +
-        '<div class="card">' + info("Native voice", has("speakNative") ? "Connected" : "Not attached") + info("Browser voice", window.speechSynthesis ? "Available" : "Not available") + "</div>" +
-        '<p class="nt">Speech speed is applied to native voice when available. Browser text-to-speech is used only as a fallback. Voice input is not enabled in this offline build.</p>';
+      h = '<div class="card">' + info("Voice-over language", "English") + info("Voice source", "Your own recorded voice") + info("Voice pack", "Not added yet") + row("a", "Test voice", undefined, "test") + row("", "Stop voice", undefined, "stop") + "</div>" +
+        '<p class="nt">Donut will play your recorded English voice-over after the audio files are added to the app. No online or synthetic voice is used in this build.</p>';
     } else if (pg === "storage") {
       var st = "Not available", ram = "Not available", threads = "Not available";
       try {
@@ -428,7 +413,7 @@ var DOCS = {
     else if (id === "clrc") armAction("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
     else if (id === "clrs") armAction("s", function () { lsDel(SK); loadAll(); applyS(); B("setLanguage", S.lang); toast("Settings cleared"); });
   };
-  $("page").onchange = function (e) { if (e.target.id === "lang") { S.lang = e.target.value; saveS(); B("setLanguage", S.lang); } };
+  $("page").onchange = function (e) { if (e.target.id === "lang") { S.lang = "en-US"; saveS(); } };
 
   $("menu").innerHTML = ic("menu"); $("newB").innerHTML = ic("edit"); $("back").innerHTML = ic("back"); $("send").innerHTML = ic("send"); $("mic").innerHTML = ic("mic"); $("mic").onclick = startVoice; $("stop").innerHTML = ic("stop");
   $("sc1").innerHTML = ic("compass") + "<span>Travel</span>"; $("sc2").innerHTML = ic("flame") + "<span>Survival</span>"; $("sc3").innerHTML = ic("kit") + "<span>Offline Prep</span>";
