@@ -6,7 +6,7 @@
 <title>Donut</title>
 <style>
 :root{--bg:#000;--c1:#171717;--c2:#212121;--line:#2c2c2c;--ink:#f2f2f2;--mut:#a0a0a0;--acc:#ff7aa8;--red:#ff5a6b;font-size:16px}
-body[data-size="s"]{font-size:14px}body[data-size="l"]{font-size:18px}
+:root[data-size="s"]{font-size:14px}:root[data-size="m"]{font-size:16px}:root[data-size="l"]{font-size:18px}
 body.hc{--line:#666;--mut:#d6d6d6;--ink:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;margin:0}
@@ -226,7 +226,7 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
     chats.forEach(function (c) { c.m = c.m.slice(-40); });
     if (!lsSet(CK, JSON.stringify(chats.filter(real)))) toast("Storage is full; chat history may not be saved");
   }
-  function applyS() { document.body.setAttribute("data-size", S.size); document.body.classList.toggle("hc", !!S.hc); }
+  function applyS() { document.documentElement.setAttribute("data-size", S.size); document.body.setAttribute("data-size", S.size); document.body.classList.toggle("hc", !!S.hc); }
   function session() { for (var i = 0; i < chats.length; i++) if (chats[i].id === cur) return chats[i]; return null; }
   var toastEl, tt;
   function toast(m) {
@@ -391,7 +391,7 @@ var DOCS = {
         '<button class="np" data-id="' + (isBug ? "shareReport" : "shareFeedback") + '" style="width:100%;justify-content:center;margin-top:12px">' + (isBug ? "Share bug report" : "Share feedback") + '</button></div>' +
         '<p class="nt">Nothing is uploaded automatically. Android opens the share sheet only after you tap the button. Review the text before sending it.</p>';
     } else if (pg === "about") {
-      h = '<div class="card">' + info("App", "Donut") + info("Version", "1.0.1") + info("By", "Feriodx") + "</div>" +
+      h = '<div class="card">' + info("App", "Donut") + info("Version", "1.0.3") + info("By", "Feriodx") + "</div>" +
         '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
     } else {
       var d = DOCS[pg];
@@ -423,13 +423,13 @@ var DOCS = {
       var diag = {}, errs = [];
       try { diag = JSON.parse(String(B("getDeviceSafetyStatus") || "{}")); } catch (e) {}
       try { errs = JSON.parse(ls("donut_local_errors_v1") || "[]"); } catch (e) {}
-      var report = "Donut " + (id === "shareReport" ? "Bug Report" : "Feedback") + "\\n" +
-        (id === "shareReport" ? "Type: " + $("reportType").value + "\\n" : "") +
-        "Details: " + text.slice(0, 1200) + "\\n\\nApp version: 1.0.2\\nAndroid API: " + (diag.androidSdk || "unknown") +
-        "\\nDevice: " + (diag.deviceModel || "unknown") + "\\nThermal: " + (diag.thermalLabel || "unknown") +
-        "\\nAvailable RAM: " + (diag.availableMemoryMb == null ? "unknown" : diag.availableMemoryMb + " MB") +
-        "\\nRecent app errors: " + (errs.length ? errs.map(function (x) { return x.message; }).join(" | ") : "none") +
-        "\\n\\nNo chat history or conversation text is included.";
+      var report = "Donut " + (id === "shareReport" ? "Bug Report" : "Feedback") + "\n" +
+        (id === "shareReport" ? "Type: " + $("reportType").value + "\n" : "") +
+        "Details: " + text.slice(0, 1200) + "\n\nApp version: 1.0.3\nAndroid API: " + (diag.androidSdk || "unknown") +
+        "\nDevice: " + (diag.deviceModel || "unknown") + "\nThermal: " + (diag.thermalLabel || "unknown") +
+        "\nAvailable RAM: " + (diag.availableMemoryMb == null ? "unknown" : diag.availableMemoryMb + " MB") +
+        "\nRecent app errors: " + (errs.length ? errs.map(function (x) { return x.message; }).join(" | ") : "none") +
+        "\n\nNo chat history or conversation text is included.";
       if (has("shareText") && B("shareText", report) === true) toast("Choose an app to share");
       else copyText(report);
     }
