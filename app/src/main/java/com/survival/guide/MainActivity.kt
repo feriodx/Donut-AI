@@ -254,7 +254,7 @@ class MainActivity : Activity() {
         fun askLocalEngine(query: String) {
             activity.runOnUiThread {
                 val reply = JSONObject.quote(
-                    "Donut's offline app structure is ready. The local AI model has not been connected yet, so no AI inference was started. Connect the on-device engine when it is ready."
+                    "The local AI engine is not connected yet, so I cannot generate an AI answer. You can still use the built-in offline guide topics: Water, Shelter, Navigation, Signals & Power, First Aid, Food & Fire, and Travel Prep."
                 )
                 val js = "window.onNativeEngineReply && window.onNativeEngineReply($reply);"
                 targetWebView.evaluateJavascript(js, null)
