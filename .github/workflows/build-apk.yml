@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: donut-ai-main-build
+  group: donut-main-build
   cancel-in-progress: true
 
 jobs:
@@ -93,7 +93,40 @@ jobs:
               resized = icon.resize((pixels, pixels), Image.Resampling.LANCZOS)
               resized.save(os.path.join(output, "ic_launcher.png"), "PNG")
               resized.save(os.path.join(output, "ic_launcher_round.png"), "PNG")
-          print(f"Generated launcher icons from: {src}")
+          # Android adaptive icon foregrounds: 108dp canvas per density.
+          foreground_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
+          for folder, pixels in foreground_sizes.items():
+              output = os.path.join(base, folder)
+              canvas = Image.new("RGBA", (pixels, pixels), (0, 0, 0, 0))
+              mark = icon.resize((int(pixels * 0.68), int(pixels * 0.68)), Image.Resampling.LANCZOS)
+              canvas.alpha_composite(mark, ((pixels - mark.width) // 2, (pixels - mark.height) // 2))
+              canvas.save(os.path.join(output, "ic_launcher_foreground.png"), "PNG")
+
+          adaptive_dir = os.path.join(base, "mipmap-anydpi-v26")
+          os.makedirs(adaptive_dir, exist_ok=True)
+          adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>
+          '''
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(adaptive_dir, name), "w", encoding="utf-8") as f:
+                  f.write(adaptive_xml)
+
+          colors_dir = os.path.join(base, "values")
+          os.makedirs(colors_dir, exist_ok=True)
+          with open(os.path.join(colors_dir, "launcher_colors.xml"), "w", encoding="utf-8") as f:
+              f.write('''<?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="ic_launcher_background">#171717</color></resources>
+          ''')
+          print(f"Generated legacy and adaptive launcher icons from: {src}")
           PY
 
       - name: Run tests and lint
