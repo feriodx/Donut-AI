@@ -369,9 +369,9 @@ var DOCS = {
       h = '<div class="card">' + info("Voice-over language", "English") + info("Voice source", "Your own recordings") + info("Voice pack", "Pending recording") + "</div>" +
         '<p class="nt">Recorded English narration will be added as local audio files in a later build. This version does not use synthetic or online text-to-speech.</p>';
     } else if (pg === "storage") {
-      var st = "Not available", ram = "Not available", threads = "Not available";
+      var st = "Not available", ram = "Not available", threads = "Not available", js = {};
       try {
-        var js = JSON.parse(has("getDeviceSafetyStatus") ? String(B("getDeviceSafetyStatus")) : "{}");
+        js = JSON.parse(has("getDeviceSafetyStatus") ? String(B("getDeviceSafetyStatus")) : "{}");
         st = (js.offline ? "Offline" : "Online") +
           " • Thermal: " + (js.thermalLabel || "unknown") +
           " • Local engine: " + (js.engineConnected ? "connected" : "not connected");
