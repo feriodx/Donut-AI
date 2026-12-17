@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "DonutAI"
+rootProject.name = "Donut"
 include(":app")
