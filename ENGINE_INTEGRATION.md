@@ -1,4 +1,4 @@
-# Donut AI — Offline engine integration
+# Donut — Offline engine integration
 
 ## Current stage
 
@@ -6,7 +6,7 @@ The Android app structure is being prepared. The local AI model is **not connect
 
 ## Architecture boundary
 
-- Web UI: `app/src/main/assets/Donut AI_ui.html`
+- Web UI: `app/src/main/assets/Donut_ui.html`
 - Android host and JavaScript bridge: `MainActivity.kt`
 - Future local model contract: `OfflineEngineContract.kt`
 - Device/thermal information: exposed through `getDeviceSafetyStatus()`
