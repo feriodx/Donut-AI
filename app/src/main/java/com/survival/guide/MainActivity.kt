@@ -5,6 +5,8 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.content.Intent
 import android.os.PowerManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Build
@@ -28,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val splashHandler = Handler(Looper.getMainLooper())
     private var splashRunnable: Runnable? = null
+    private var backCallback: OnBackInvokedCallback? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -124,6 +127,14 @@ class MainActivity : Activity() {
         rootLayout.addView(splashOverlay)
         setContentView(rootLayout)
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backCallback = OnBackInvokedCallback { handleSystemBack() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                backCallback!!
+            )
+        }
+
         // Android 15+ enforces edge-to-edge for apps targeting API 35+.
         // Keep the WebView content inside the system-bar and display-cutout safe area.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -154,16 +165,24 @@ class MainActivity : Activity() {
         splashHandler.postDelayed(splashRunnable!!, 700)
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
+    private fun handleSystemBack() {
         if (!this::webView.isInitialized) {
-            super.onBackPressed()
+            finish()
             return
         }
         webView.evaluateJavascript(
             "(function(){return !!(window.donutBack && window.donutBack());})()"
         ) { handled ->
-            if (handled != "true") finish()
+            if (handled != "true" && !isFinishing) finish()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            handleSystemBack()
+        } else {
+            super.onBackPressed()
         }
     }
 
@@ -179,6 +198,10 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         splashRunnable?.let { splashHandler.removeCallbacks(it) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+            backCallback = null
+        }
         if (this::webView.isInitialized) {
             webView.stopLoading()
             webView.removeJavascriptInterface("AndroidBridge")
