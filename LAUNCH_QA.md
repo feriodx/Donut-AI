@@ -1,4 +1,4 @@
-# Donut AI — pre-release QA checklist
+# Donut — pre-release QA checklist
 
 A successful build alone does not prove the app is bug-free.
 
@@ -22,7 +22,7 @@ Test on the creator's Infinix Hot 40i (Android 13) and one newer Android device.
 - [ ] Text size and high-contrast settings persist.
 - [ ] Airplane mode confirms all current guide features work.
 - [ ] No voice button claims to work before recorded voice assets are bundled.
-- [ ] No unexpected network traffic is observed.
+- [ ] Bug reports and feedback open the Android share sheet only after user action.\n- [ ] Bug reports contain diagnostics and recent app errors but never chat history.\n- [ ] Error log stores only the last 10 short JavaScript errors locally.\n- [ ] No unexpected network traffic is observed.
 - [ ] App remains usable during low-memory and thermal-warning conditions.
 - [ ] App icon, launcher label, splash screen, and app name are correct.
 - [ ] Rotation and small-screen layouts do not clip content.
