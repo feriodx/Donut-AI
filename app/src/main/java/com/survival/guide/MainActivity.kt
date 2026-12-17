@@ -6,6 +6,8 @@ import android.app.ActivityManager
 import android.os.PowerManager
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Build
+import android.view.WindowInsets
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -120,6 +122,24 @@ class MainActivity : Activity() {
         rootLayout.addView(webView)
         rootLayout.addView(splashOverlay)
         setContentView(rootLayout)
+
+        // Android 15+ enforces edge-to-edge for apps targeting API 35+.
+        // Keep the WebView content inside the system-bar and display-cutout safe area.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            rootLayout.setOnApplyWindowInsetsListener { view, insets ->
+                val safeInsets = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                view.setPadding(
+                    safeInsets.left,
+                    safeInsets.top,
+                    safeInsets.right,
+                    safeInsets.bottom
+                )
+                insets
+            }
+            rootLayout.requestApplyInsets()
+        }
 
         splashRunnable = Runnable {
             splashOverlay.animate()
