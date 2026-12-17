@@ -379,10 +379,17 @@ var DOCS = {
       h = '<div class="card"><div class="r"><span>Language</span><select id="lang">' + LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === S.lang ? " selected" : "") + ">" + l[1] + "</option>"; }).join("") + "</select></div>" +
         row("", "Speech speed", rateName(), "rate") + row("a", "Test voice", undefined, "test") + row("", "Stop voice", undefined, "stop") + "</div>" +
         '<div class="card">' + info("Native voice", has("speakNative") ? "Connected" : "Not attached") + info("Browser voice", window.speechSynthesis ? "Available" : "Not available") + "</div>" +
-        '<p class="nt">Speech speed applies to the browser voice. Native voice speed depends on MainActivity. If native voice is missing, the browser voice is used.</p>';
+        '<p class="nt">Speech speed is applied to native voice when available. Browser text-to-speech is used only as a fallback. Voice input is not enabled in this offline build.</p>';
     } else if (pg === "storage") {
       var st = has("getDeviceSafetyStatus") ? String(B("getDeviceSafetyStatus")) : "Not available";
-      try { var js = JSON.parse(st); st = (js.offline ? "Offline" : "Online") + (js.kernelGuard ? " • guard " + js.kernelGuard : "") + (js.threadsCap ? " • " + js.threadsCap + " threads" : ""); } catch (e) {}
+      try {
+        var js = JSON.parse(st);
+        st = (js.offline ? "Offline" : "Online") +
+          " • Thermal: " + (js.thermalLabel || "unknown") +
+          " • Free RAM: " + (js.availableMemoryMb == null ? "unknown" : js.availableMemoryMb + " MB") +
+          " • Suggested engine threads: " + (js.recommendedThreads || "not available") +
+          " • AI engine: " + (js.engineConnected ? "connected" : "not connected");
+      } catch (e) {}
       h = '<div class="card">' + info("Guide content", G.length + " topics, bundled") + info("Chat history", chats.length + " sessions, ≈ " + kb(lsSize([CK]))) + info("Settings", "≈ " + kb(lsSize([SK]))) + info("Device status", st) + "</div>" +
         '<div class="card">' + row("d", armed.c ? "Tap again to confirm" : "Clear Chat History", undefined, "clrc") + row("d", armed.s ? "Tap again to confirm" : "Clear Settings", undefined, "clrs") + "</div>" +
         '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size, contrast, language and speed. The bundled guide is part of the app and is not removed.</p>';
