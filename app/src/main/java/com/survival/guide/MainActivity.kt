@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -20,15 +19,10 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONObject
-import java.util.Locale
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
-    private var tts: TextToSpeech? = null
-    @Volatile private var ttsReady = false
-    @Volatile private var currentLangCode = "en"
-
     private val splashHandler = Handler(Looper.getMainLooper())
     private var splashRunnable: Runnable? = null
 
@@ -38,14 +32,6 @@ class MainActivity : Activity() {
 
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
-
-        tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.language = Locale.US
-                tts?.setSpeechRate(1.0f)
-                ttsReady = true
-            }
-        }
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -75,7 +61,7 @@ class MainActivity : Activity() {
                     return !destination.startsWith("file:///android_asset/")
                 }
             }
-            addJavascriptInterface(NativeEngineBridge(this@MainActivity, this), "AndroidBridge")
+            addJavascriptInterface(NativeEngineBridge(this@MainActivity), "AndroidBridge")
             loadUrl("file:///android_asset/Donut%20AI_ui.html")
         }
 
@@ -162,11 +148,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        tts?.stop()
-        if (this::webView.isInitialized) {
-            webView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
-            webView.onPause()
-        }
+        if (this::webView.isInitialized) webView.onPause()
     }
 
     override fun onResume() {
@@ -176,19 +158,18 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         splashRunnable?.let { splashHandler.removeCallbacks(it) }
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
         if (this::webView.isInitialized) {
+            webView.stopLoading()
             webView.removeJavascriptInterface("AndroidBridge")
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.loadUrl("about:blank")
             webView.destroy()
         }
         super.onDestroy()
     }
 
     private inner class NativeEngineBridge(
-        private val activity: Activity,
-        private val targetWebView: WebView
+        private val activity: Activity
     ) {
         @JavascriptInterface
         fun getDeviceSafetyStatus(): String {
@@ -213,7 +194,7 @@ class MainActivity : Activity() {
                 else -> "unavailable"
             }
             val threadHint = when {
-                manager.isLowRamDevice || memory.availMem < 512L * 1024L * 1024L -> 1
+                manager.isLowRamDevice || memory.lowMemory || memory.availMem < 512L * 1024L * 1024L -> 1
                 memory.availMem < 1024L * 1024L * 1024L -> 2
                 thermal >= PowerManager.THERMAL_STATUS_MODERATE -> 1
                 else -> 2
@@ -228,76 +209,7 @@ class MainActivity : Activity() {
                 .put("lowMemory", memory.lowMemory)
                 .put("lowRamDevice", manager.isLowRamDevice)
                 .put("recommendedThreads", threadHint)
-                .put("activeLang", currentLangCode)
                 .toString()
-        }
-
-        @JavascriptInterface
-        fun setLanguage(langCode: String) {
-            val normalized = if (langCode.isBlank()) "en" else langCode.trim()
-            currentLangCode = normalized.lowercase(Locale.ROOT)
-            activity.runOnUiThread {
-                if (ttsReady) {
-                    val locale = Locale.forLanguageTag(normalized)
-                    tts?.language = locale
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun setSpeechRate(rate: String) {
-            val parsed = rate.toFloatOrNull()?.coerceIn(0.7f, 1.3f) ?: 1.0f
-            activity.runOnUiThread {
-                if (ttsReady) tts?.setSpeechRate(parsed)
-            }
-        }
-
-        @JavascriptInterface
-        fun speakNative(text: String) {
-            if (!ttsReady || text.isBlank()) return
-            activity.runOnUiThread {
-                tts?.stop()
-                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
-                    override fun onDone(utteranceId: String?) {
-                        activity.runOnUiThread {
-                            targetWebView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
-                        }
-                    }
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) {
-                        activity.runOnUiThread {
-                            targetWebView.evaluateJavascript("window.onNativeSpeechEnd && window.onNativeSpeechEnd();", null)
-                        }
-                    }
-                })
-                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "donut_tts")
-            }
-        }
-        @JavascriptInterface
-        fun stopNativeSpeech() {
-            activity.runOnUiThread {
-                try {
-                    tts?.stop()
-                } catch (_: Exception) {
-                    // Keep the TTS engine alive; it is released in onDestroy().
-                }
-                targetWebView.evaluateJavascript(
-                    "window.onNativeSpeechEnd && window.onNativeSpeechEnd();",
-                    null
-                )
-            }
-        }
-
-        @JavascriptInterface
-        fun askLocalEngine(query: String) {
-            activity.runOnUiThread {
-                val reply = JSONObject.quote(
-                    "The local AI engine is not connected yet, so I cannot generate an AI answer. You can still use the built-in offline guide topics: Water, Shelter, Navigation, Signals & Power, First Aid, Food & Fire, and Travel Prep."
-                )
-                val js = "window.onNativeEngineReply && window.onNativeEngineReply($reply);"
-                targetWebView.evaluateJavascript(js, null)
-            }
         }
     }
 }
