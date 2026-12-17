@@ -1,6 +1,8 @@
-# Donut AI
+# Donut
 
-Donut AI is an offline-first Android guide app. This repository currently contains the Android shell, bundled HTML/CSS/JavaScript interface, local guide content, and a placeholder contract for a future on-device AI engine.
+Donut is an offline-first Android guide app by Feriodx.
+
+Donut is an offline-first Android guide app. This repository currently contains the Android shell, bundled HTML/CSS/JavaScript interface, local guide content, and a placeholder contract for a future on-device AI engine.
 
 ## Current scope
 
@@ -16,8 +18,8 @@ Donut AI is an offline-first Android guide app. This repository currently contai
 The GitHub Actions workflow builds and uploads an installable **debug APK** for device testing. The release variant is compile-checked but is not signed for Play Store submission.
 
 1. Open **Actions** in this repository.
-2. Open the latest successful **Build Donut AI APK** run.
-3. Download the `donut-ai-debug-apk` artifact and extract the APK.
+2. Open the latest successful **Build Donut APK** run.
+3. Download the `donut-debug-apk` artifact and extract the APK.
 4. Install it on a test device. A debug APK signed by a different CI run may require uninstalling the previous debug build first.
 
 ## Before public release
