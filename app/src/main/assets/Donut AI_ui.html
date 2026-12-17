@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Donut AI</title>
+<title>Donut</title>
 <style>
 :root{--bg:#000;--c1:#171717;--c2:#212121;--line:#2c2c2c;--ink:#f2f2f2;--mut:#a0a0a0;--acc:#ff7aa8;--red:#ff5a6b;font-size:16px}
 body[data-size="s"]{font-size:14px}body[data-size="l"]{font-size:18px}
@@ -76,19 +76,35 @@ select{background:var(--c2);border:1px solid var(--line);border-radius:12px;padd
 .sw.on{background:#fff;border-color:#fff}.sw.on i{background:#000;margin-left:20px}
 </style>
 <script>
-window.onerror = function (m, u, l) {
-  var d = document.createElement("div");
-  d.style.cssText = "position:fixed;top:70px;left:10px;right:10px;background:#3a0d12;color:#fff;padding:12px;border-radius:12px;z-index:99;font:12px monospace";
-  d.textContent = "JS error: " + m + " (line " + l + ")";
-  (document.body || document.documentElement).appendChild(d);
-};
+(function () {
+  function recordError(message) {
+    try {
+      var key = "donut_local_errors_v1";
+      var items = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(items)) items = [];
+      items.push({ at: new Date().toISOString(), message: String(message).slice(0, 240) });
+      localStorage.setItem(key, JSON.stringify(items.slice(-10)));
+    } catch (e) {}
+  }
+  window.onerror = function (m, u, l) {
+    recordError("JS: " + m + " (line " + l + ")");
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;top:70px;left:10px;right:10px;background:#3a0d12;color:#fff;padding:12px;border-radius:12px;z-index:99;font:12px monospace";
+    d.textContent = "Something went wrong. You can report it from Settings.";
+    (document.body || document.documentElement).appendChild(d);
+    return false;
+  };
+  window.addEventListener("unhandledrejection", function (e) {
+    recordError("Promise: " + (e.reason && e.reason.message ? e.reason.message : e.reason || "unknown"));
+  });
+})();
 </script>
 </head>
 <body data-size="m">
 <noscript><div style="position:fixed;top:70px;left:10px;right:10px;background:#3a0d12;color:#fff;padding:14px;border-radius:12px;z-index:99;font:14px sans-serif">JavaScript is turned off in this WebView. In MainActivity.kt set: webView.settings.javaScriptEnabled = true</div></noscript>
 <div id="scrim"></div>
 <aside id="side">
-  <div class="sh"><div><b class="stt">Donut AI</b><span class="sub">Offline guide</span></div><button class="ib" id="sSearch" aria-label="Search chats"></button></div>
+  <div class="sh"><div><b class="stt">Donut</b><span class="sub">Offline guide</span></div><button class="ib" id="sSearch" aria-label="Search chats"></button></div>
   <input id="sq" placeholder="Search chats" hidden>
   <button class="sb" data-sc="travel" id="sc1"></button>
   <button class="sb" data-sc="survival" id="sc2"></button>
@@ -99,7 +115,7 @@ window.onerror = function (m, u, l) {
 </aside>
 
 <div id="app">
-  <header><button class="ib" id="menu" aria-label="Menu"></button><span class="pill">Donut AI</span><button class="ib" id="newB" aria-label="New session"></button></header>
+  <header><button class="ib" id="menu" aria-label="Menu"></button><span class="pill">Donut</span><button class="ib" id="newB" aria-label="New session"></button></header>
   <main id="msgs"></main>
   <div id="comp"><div class="box">
     <textarea id="in" rows="1" maxlength="1000" placeholder="Ask Donut offline guide..."></textarea>
@@ -313,15 +329,15 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   function openSide() { document.body.classList.add("open"); }
   function closeSide() { document.body.classList.remove("open"); }
 var DOCS = {
-    privacy: { title: "Privacy Policy", sub: "Donut AI (by Feriodx)", items: [
-      ["Local Processing & Storage", "Donut AI is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
+    privacy: { title: "Privacy Policy", sub: "Donut (by Feriodx)", items: [
+      ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
       ["No Unnecessary Data Collection", "We do not sell your personal data. This build does not request the Android INTERNET permission and does not send chat text or usage data to a server. External links are not opened inside the app."],
       ["Device Permissions & Features", "This build does not use speech recognition or text-to-speech. Future recorded voice-over files will be bundled locally with the app."],
       ["Clearing Data", "You can clear local app data or reset settings at any time through the app's Storage/Settings options or your Android system app settings."],
       ["Policy Updates", "This policy may be updated as Donut evolves. Any changes will be reflected within the app or project documentation."]] },
-    terms: { title: "Terms of Use", sub: "Donut AI (by Feriodx)", items: [
+    terms: { title: "Terms of Use", sub: "Donut (by Feriodx)", items: [
       ["Acceptance of Terms", "By using Donut, you agree to these Terms of Use. If you do not agree, please do not use the app."],
-      ["Informational & Guide Purpose", "Donut AI provides guides and information for general reference. Always exercise your own judgment, especially in real-world or time-sensitive situations."],
+      ["Informational & Guide Purpose", "Donut provides guides and information for general reference. Always exercise your own judgment, especially in real-world or time-sensitive situations."],
       ["As-Is Availability", "Donut is provided on an \"as-is\" and \"as-available\" basis without warranties of uninterrupted operation, error-free performance, or compatibility with every device."],
       ["Responsible Use", "You agree not to misuse, reverse-engineer unlawfully, or disrupt the app or its intended operation."],
       ["Limitation of Liability", "To the maximum extent permitted by applicable law, Feriodx and the creators of Donut are not liable for any indirect, incidental, or consequential damages arising from the use or inability to use the app."]] },
@@ -330,7 +346,7 @@ var DOCS = {
       ["App dependencies", "The Android app itself may include libraries (for example AndroidX) under their own licenses. If you add any open-source library or asset, include its license notice here."]] }
   };
 
-  var PT = { main: "Settings", general: "General", voice: "Voice-over", storage: "Storage & Data", about: "About Donut AI", privacy: "Privacy Policy", terms: "Terms of Use" };
+  var PT = { main: "Settings", general: "General", voice: "Voice-over", storage: "Storage & Data", report: "Report a problem", feedback: "Send feedback", about: "About Donut", privacy: "Privacy Policy", terms: "Terms of Use" };
   var stack = [], armed = {};
   function kb(n) { return (Math.round(n * 2 / 102.4) / 10) + " KB"; }
   function lsSize(keys) { var n = 0; keys.forEach(function (k) { var v = ls(k); if (v) n += k.length + v.length; }); return n; }
@@ -341,13 +357,14 @@ var DOCS = {
     var pg = stack[stack.length - 1], h = "";
     $("st").textContent = PT[pg] || (DOCS[pg] ? DOCS[pg].title : "Settings");
     if (pg === "main") {
-      h = '<div class="card"><div class="r" style="min-height:72px"><span><b style="font-size:1.15rem">Donut AI</b><br><span class="v">by Feriodx</span></span><span class="badge">Offline Edition</span></div></div>' +
-        '<div class="card">' + link("General", "general") + link("Voice", "voice") + link("Storage &amp; Data", "storage") + "</div>" +
-        '<div class="card">' + link("Privacy Policy", "privacy") + link("Terms of Use", "terms") + link("About Donut AI", "about") + "</div>";
+      h = '<div class="card"><div class="r" style="min-height:72px"><span><b style="font-size:1.15rem">Donut</b><br><span class="v">by Feriodx</span></span><span class="badge">Offline Edition</span></div></div>' +
+        '<div class="card">' + link("General", "general") + link("Voice-over", "voice") + link("Storage &amp; Data", "storage") + "</div>" +
+        '<div class="card">' + link("Report a problem", "report") + link("Send feedback", "feedback") + "</div>" +
+        '<div class="card">' + link("Privacy Policy", "privacy") + link("Terms of Use", "terms") + link("About Donut", "about") + "</div>";
     } else if (pg === "general") {
       var nm = { s: "Small", m: "Medium", l: "Large" };
       h = '<div class="card">' + row("", "Text size", nm[S.size], "size") + '<button class="r" data-id="hc"><span>High contrast</span><span class="sw' + (S.hc ? " on" : "") + '"><i></i></span></button>' + info("Theme", "Dark") + info("Offline mode", "On") + "</div>" +
-        '<p class="nt">Donut AI works without internet. The guide is stored inside the app.</p>';
+        '<p class="nt">Donut works without internet. The guide is stored inside the app.</p>';
     } else if (pg === "voice") {
       h = '<div class="card">' + info("Voice-over language", "English") + info("Voice source", "Your own recordings") + info("Voice pack", "Pending recording") + "</div>" +
         '<p class="nt">Recorded English narration will be added as local audio files in a later build. This version does not use synthetic or online text-to-speech.</p>';
@@ -364,9 +381,17 @@ var DOCS = {
       h = '<div class="card">' + info("Guide content", G.length + " topics, bundled") + info("Chat history", chats.length + " sessions, ≈ " + kb(lsSize([CK]))) + info("Settings", "≈ " + kb(lsSize([SK]))) + info("Device status", st) + info("Available RAM", ram) + info("Suggested engine threads", threads) + "</div>" +
         '<div class="card">' + row("d", armed.c ? "Tap again to confirm" : "Clear Chat History", undefined, "clrc") + row("d", armed.s ? "Tap again to confirm" : "Clear Settings", undefined, "clrs") + "</div>" +
         '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size and contrast. The bundled guide is part of the app and is not removed.</p>';
+    } else if (pg === "report" || pg === "feedback") {
+      var isBug = pg === "report";
+      h = '<div class="card" style="padding:16px">' +
+        '<p style="margin:0 0 12px;color:var(--mut)">' + (isBug ? "Tell us what went wrong. Your chat messages are never attached." : "Share an idea to help improve Donut.") + '</p>' +
+        (isBug ? '<label for="reportType">Problem type</label><select id="reportType" style="display:block;width:100%;margin:8px 0 14px"><option>App crash or freeze</option><option>Wrong guide answer</option><option>Display or keyboard issue</option><option>Heating or battery issue</option><option>Other</option></select>' : '') +
+        '<textarea id="reportText" maxlength="1200" rows="5" placeholder="' + (isBug ? "What happened? What did you expect?" : "Your suggestion...") + '" style="width:100%;background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical"></textarea>' +
+        '<button class="np" data-id="' + (isBug ? "shareReport" : "shareFeedback") + '" style="width:100%;justify-content:center;margin-top:12px">' + (isBug ? "Share bug report" : "Share feedback") + '</button></div>' +
+        '<p class="nt">Nothing is uploaded automatically. Android opens the share sheet only after you tap the button. Review the text before sending it.</p>';
     } else if (pg === "about") {
-      h = '<div class="card">' + info("App", "Donut AI") + info("Version", "1.0.1") + info("By", "Feriodx") + "</div>" +
-        '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut AI is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
+      h = '<div class="card">' + info("App", "Donut") + info("Version", "1.0.1") + info("By", "Feriodx") + "</div>" +
+        '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
     } else {
       var d = DOCS[pg];
       if (d) {
@@ -391,6 +416,22 @@ var DOCS = {
   $("page").onclick = function (e) {
     var b = e.target.closest("[data-id]"); if (!b) return; var id = b.dataset.id;
     if (id.indexOf("p:") === 0) { stack.push(id.slice(2)); drawPage(); $("set").scrollTop = 0; }
+    else if (id === "shareReport" || id === "shareFeedback") {
+      var text = ($("reportText").value || "").trim();
+      if (!text) { toast("Please add a few details first"); return; }
+      var diag = {}, errs = [];
+      try { diag = JSON.parse(String(B("getDeviceSafetyStatus") || "{}")); } catch (e) {}
+      try { errs = JSON.parse(ls("donut_local_errors_v1") || "[]"); } catch (e) {}
+      var report = "Donut " + (id === "shareReport" ? "Bug Report" : "Feedback") + "\\n" +
+        (id === "shareReport" ? "Type: " + $("reportType").value + "\\n" : "") +
+        "Details: " + text.slice(0, 1200) + "\\n\\nApp version: 1.0.2\\nAndroid API: " + (diag.androidSdk || "unknown") +
+        "\\nDevice: " + (diag.deviceModel || "unknown") + "\\nThermal: " + (diag.thermalLabel || "unknown") +
+        "\\nAvailable RAM: " + (diag.availableMemoryMb == null ? "unknown" : diag.availableMemoryMb + " MB") +
+        "\\nRecent app errors: " + (errs.length ? errs.map(function (x) { return x.message; }).join(" | ") : "none") +
+        "\\n\\nNo chat history or conversation text is included.";
+      if (has("shareText") && B("shareText", report) === true) toast("Choose an app to share");
+      else copyText(report);
+    }
     else if (id === "size") { S.size = { s: "m", m: "l", l: "s" }[S.size]; saveS(); applyS(); drawPage(); }
     else if (id === "hc") { S.hc = !S.hc; saveS(); applyS(); drawPage(); }
     else if (id === "clrc") armAction("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
