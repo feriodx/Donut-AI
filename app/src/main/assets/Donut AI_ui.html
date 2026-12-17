@@ -314,7 +314,7 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   function closeSide() { document.body.classList.remove("open"); }
 var DOCS = {
     privacy: { title: "Privacy Policy", sub: "Donut AI (by Feriodx)", items: [
-      ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
+      ["Local Processing & Storage", "Donut AI is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
       ["No Unnecessary Data Collection", "We do not sell your personal data. This build does not request the Android INTERNET permission and does not send chat text or usage data to a server. External links are not opened inside the app."],
       ["Device Permissions & Features", "This build does not use speech recognition or text-to-speech. Future recorded voice-over files will be bundled locally with the app."],
       ["Clearing Data", "You can clear local app data or reset settings at any time through the app's Storage/Settings options or your Android system app settings."],
@@ -341,13 +341,13 @@ var DOCS = {
     var pg = stack[stack.length - 1], h = "";
     $("st").textContent = PT[pg] || (DOCS[pg] ? DOCS[pg].title : "Settings");
     if (pg === "main") {
-      h = '<div class="card"><div class="r" style="min-height:72px"><span><b style="font-size:1.15rem">Donut</b><br><span class="v">by Feriodx</span></span><span class="badge">Offline Edition</span></div></div>' +
+      h = '<div class="card"><div class="r" style="min-height:72px"><span><b style="font-size:1.15rem">Donut AI</b><br><span class="v">by Feriodx</span></span><span class="badge">Offline Edition</span></div></div>' +
         '<div class="card">' + link("General", "general") + link("Voice", "voice") + link("Storage &amp; Data", "storage") + "</div>" +
-        '<div class="card">' + link("Privacy Policy", "privacy") + link("Terms of Use", "terms") + link("About Donut", "about") + "</div>";
+        '<div class="card">' + link("Privacy Policy", "privacy") + link("Terms of Use", "terms") + link("About Donut AI", "about") + "</div>";
     } else if (pg === "general") {
       var nm = { s: "Small", m: "Medium", l: "Large" };
       h = '<div class="card">' + row("", "Text size", nm[S.size], "size") + '<button class="r" data-id="hc"><span>High contrast</span><span class="sw' + (S.hc ? " on" : "") + '"><i></i></span></button>' + info("Theme", "Dark") + info("Offline mode", "On") + "</div>" +
-        '<p class="nt">Donut works without internet. The guide is stored inside the app.</p>';
+        '<p class="nt">Donut AI works without internet. The guide is stored inside the app.</p>';
     } else if (pg === "voice") {
       h = '<div class="card">' + info("Voice-over language", "English") + info("Voice source", "Your own recordings") + info("Voice pack", "Pending recording") + "</div>" +
         '<p class="nt">Recorded English narration will be added as local audio files in a later build. This version does not use synthetic or online text-to-speech.</p>';
@@ -366,7 +366,7 @@ var DOCS = {
         '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size and contrast. The bundled guide is part of the app and is not removed.</p>';
     } else if (pg === "about") {
       h = '<div class="card">' + info("App", "Donut AI") + info("Version", "1.0.1") + info("By", "Feriodx") + "</div>" +
-        '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
+        '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut AI is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
     } else {
       var d = DOCS[pg];
       if (d) {
