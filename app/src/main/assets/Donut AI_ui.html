@@ -309,14 +309,14 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
   function closeSide() { document.body.classList.remove("open"); }
 var DOCS = {
     privacy: { title: "Privacy Policy", sub: "Donut AI (by Feriodx)", items: [
-      ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, settings (such as language, voice/TTS options, and cached guide data) are stored locally on your device."],
-      ["No Unnecessary Data Collection", "We do not sell your personal data. Unless you explicitly use an online feature or external link, your local interactions remain on your device."],
-      ["Device Permissions & Features", "Features like Text-to-Speech (TTS) or storage management use standard Android/device capabilities solely to perform the actions you trigger within the app."],
+      ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
+      ["No Unnecessary Data Collection", "We do not sell your personal data. This build does not request the Android INTERNET permission and does not send chat text or usage data to a server. External links are not opened inside the app."],
+      ["Device Permissions & Features", "This build does not use speech recognition or text-to-speech. Future recorded voice-over files will be bundled locally with the app."],
       ["Clearing Data", "You can clear local app data or reset settings at any time through the app's Storage/Settings options or your Android system app settings."],
       ["Policy Updates", "This policy may be updated as Donut evolves. Any changes will be reflected within the app or project documentation."]] },
-    terms: { title: "Terms of Use", sub: "Donut (by Feriodx)", items: [
+    terms: { title: "Terms of Use", sub: "Donut AI (by Feriodx)", items: [
       ["Acceptance of Terms", "By using Donut, you agree to these Terms of Use. If you do not agree, please do not use the app."],
-      ["Informational & Guide Purpose", "Donut provides guides and information for general reference. Always exercise your own judgment, especially in real-world or time-sensitive situations."],
+      ["Informational & Guide Purpose", "Donut AI provides guides and information for general reference. Always exercise your own judgment, especially in real-world or time-sensitive situations."],
       ["As-Is Availability", "Donut is provided on an \"as-is\" and \"as-available\" basis without warranties of uninterrupted operation, error-free performance, or compatibility with every device."],
       ["Responsible Use", "You agree not to misuse, reverse-engineer unlawfully, or disrupt the app or its intended operation."],
       ["Limitation of Liability", "To the maximum extent permitted by applicable law, Feriodx and the creators of Donut are not liable for any indirect, incidental, or consequential damages arising from the use or inability to use the app."]] },
@@ -358,7 +358,7 @@ var DOCS = {
       } catch (e) {}
       h = '<div class="card">' + info("Guide content", G.length + " topics, bundled") + info("Chat history", chats.length + " sessions, ≈ " + kb(lsSize([CK]))) + info("Settings", "≈ " + kb(lsSize([SK]))) + info("Device status", st) + info("Available RAM", ram) + info("Suggested engine threads", threads) + "</div>" +
         '<div class="card">' + row("d", armed.c ? "Tap again to confirm" : "Clear Chat History", undefined, "clrc") + row("d", armed.s ? "Tap again to confirm" : "Clear Settings", undefined, "clrs") + "</div>" +
-        '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size, contrast, language and speed. The bundled guide is part of the app and is not removed.</p>';
+        '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size and contrast. The bundled guide is part of the app and is not removed.</p>';
     } else if (pg === "about") {
       h = '<div class="card">' + info("App", "Donut AI") + info("Version", "1.0.1") + info("By", "Feriodx") + "</div>" +
         '<p class="nt">Local-first architecture: the guide, your sessions and settings stay on this device, and this screen sends nothing over the network. Donut is a reference guide and does not replace emergency, medical or legal professionals. This interface bundles no third-party libraries, fonts or images. Notices for any libraries inside the Android app itself are listed separately.</p>';
@@ -388,7 +388,6 @@ var DOCS = {
     if (id.indexOf("p:") === 0) { stack.push(id.slice(2)); drawPage(); $("set").scrollTop = 0; }
     else if (id === "size") { S.size = { s: "m", m: "l", l: "s" }[S.size]; saveS(); applyS(); drawPage(); }
     else if (id === "hc") { S.hc = !S.hc; saveS(); applyS(); drawPage(); }
-    else if (id === "rate") { var i = 0; RATES.forEach(function (r, k) { if (r[0] === S.rate) i = k; }); S.rate = RATES[(i + 1) % RATES.length][0]; saveS(); drawPage(); }
     else if (id === "clrc") armAction("c", function () { chats = []; cur = null; lsDel(CK); draw(); toast("Chat history cleared"); });
     else if (id === "clrs") armAction("s", function () { lsDel(SK); loadAll(); applyS(); toast("Settings cleared"); });
   };
