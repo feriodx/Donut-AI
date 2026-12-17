@@ -26,8 +26,8 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
-    private var currentLangCode = "en"
+    @Volatile private var ttsReady = false
+    @Volatile private var currentLangCode = "en"
 
     private val splashHandler = Handler(Looper.getMainLooper())
     private var splashRunnable: Runnable? = null
@@ -55,8 +55,15 @@ class MainActivity : Activity() {
                 javaScriptEnabled = true
                 domStorageEnabled = true
                 allowFileAccess = true
+                allowContentAccess = false
+                allowFileAccessFromFileURLs = false
+                allowUniversalAccessFromFileURLs = false
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                safeBrowsingEnabled = true
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
                 cacheMode = WebSettings.LOAD_DEFAULT
-                mediaPlaybackRequiresUserGesture = false
+                mediaPlaybackRequiresUserGesture = true
             }
 
             webViewClient = WebViewClient()
@@ -134,16 +141,26 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
+        if (!this::webView.isInitialized) {
             super.onBackPressed()
+            return
+        }
+        webView.evaluateJavascript(
+            "(function(){return !!(window.donutBack && window.donutBack());})()"
+        ) { handled ->
+            if (handled != "true") finish()
         }
     }
 
     override fun onPause() {
         super.onPause()
         tts?.stop()
+        if (this::webView.isInitialized) webView.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (this::webView.isInitialized) webView.onResume()
     }
 
     override fun onDestroy() {
@@ -206,14 +223,25 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setLanguage(langCode: String) {
-            currentLangCode = if (langCode.isBlank()) "en" else langCode.trim().lowercase(Locale.ROOT)
-            if (ttsReady) {
-                val locale = Locale.forLanguageTag(currentLangCode)
-                tts?.language = locale
+            val normalized = if (langCode.isBlank()) "en" else langCode.trim()
+            currentLangCode = normalized.lowercase(Locale.ROOT)
+            activity.runOnUiThread {
+                if (ttsReady) {
+                    val locale = Locale.forLanguageTag(normalized)
+                    tts?.language = locale
+                }
             }
         }
 
-                    @JavascriptInterface       
+        @JavascriptInterface
+        fun setSpeechRate(rate: String) {
+            val parsed = rate.toFloatOrNull()?.coerceIn(0.7f, 1.3f) ?: 1.0f
+            activity.runOnUiThread {
+                if (ttsReady) tts?.setSpeechRate(parsed)
+            }
+        }
+
+        @JavascriptInterface
         fun speakNative(text: String) {
             if (!ttsReady || text.isBlank()) return
             activity.runOnUiThread {
