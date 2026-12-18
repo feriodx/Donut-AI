@@ -333,7 +333,7 @@ var DOCS = {
       ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
       ["No Unnecessary Data Collection", "We do not sell your personal data. This build does not request the Android INTERNET permission and does not send chat text, settings, diagnostics or usage data to a server automatically. External links are not opened inside the app."],
       ["Optional Bug Reports & Feedback", "If you choose to share a report, it can include the description you type, app version, Android API level, device model, thermal status, available memory and up to 10 recent short app error messages. Reports never include chat history or conversation messages. Android shows a share sheet so you can review the report and choose another app. Donut does not upload it."],
-      ["Device Permissions & Features", "This build does not use speech recognition or text-to-speech. Future recorded voice-over files will be bundled locally with the app."],
+      ["Device Permissions & Features", "The Voice-over section is currently informational only. This version does not record or transcribe speech and does not generate synthetic speech with text-to-speech. Creator-recorded English narration is planned for a future version and, when added, will be bundled and played locally."],
       ["Clearing Data", "You can clear local app data or reset settings at any time through the app's Storage/Settings options or your Android system app settings."],
       ["Policy Updates", "This policy may be updated as Donut evolves. Any changes will be reflected within the app or project documentation."]] },
     terms: { title: "Terms of Use", sub: "Donut (by Feriodx)", items: [
@@ -368,7 +368,7 @@ var DOCS = {
         '<p class="nt">Donut works without internet. The guide is stored inside the app.</p>';
     } else if (pg === "voice") {
       h = '<div class="card">' + info("Voice-over language", "English") + info("Voice source", "Your own recordings") + info("Voice pack", "Pending recording") + "</div>" +
-        '<p class="nt">Recorded English narration will be added as local audio files in a later build. This version does not use synthetic or online text-to-speech.</p>';
+        '<p class="nt">This section is informational only in this version. Creator-recorded English narration is planned for a future build and will be bundled as local audio files; no speech recording, transcription or synthetic text-to-speech is available now.</p>';
     } else if (pg === "storage") {
       var st = "Not available", ram = "Not available", threads = "Not available", js = {};
       try {
@@ -379,7 +379,7 @@ var DOCS = {
         ram = js.availableMemoryMb == null ? "Not available" : js.availableMemoryMb + " MB";
         threads = js.recommendedThreads || "Not available";
       } catch (e) {}
-      h = '<div class="card">' + info("App version", "1.0.2") + info("Device", esc(js.deviceModel || "Not available")) + info("Android API", js.androidSdk || "Not available") + info("Guide content", G.length + " topics, bundled") + info("Chat history", chats.length + " sessions, ≈ " + kb(lsSize([CK]))) + info("Settings", "≈ " + kb(lsSize([SK]))) + info("Device status", st) + info("Available RAM", ram) + info("Suggested engine threads", threads) + "</div>" +
+      h = '<div class="card">' + info("App version", "1.0.3") + info("Device", esc(js.deviceModel || "Not available")) + info("Android API", js.androidSdk || "Not available") + info("Guide content", G.length + " topics, bundled") + info("Chat history", chats.length + " sessions, ≈ " + kb(lsSize([CK]))) + info("Settings", "≈ " + kb(lsSize([SK]))) + info("Device status", st) + info("Available RAM", ram) + info("Suggested engine threads", threads) + "</div>" +
         '<div class="card">' + row("d", armed.c ? "Tap again to confirm" : "Clear Chat History", undefined, "clrc") + row("d", armed.s ? "Tap again to confirm" : "Clear Settings", undefined, "clrs") + "</div>" +
         '<p class="nt">Clear Chat History deletes saved sessions only. Clear Settings restores text size and contrast. The bundled guide is part of the app and is not removed.</p>';
     } else if (pg === "report" || pg === "feedback") {
