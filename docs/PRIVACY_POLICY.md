@@ -10,7 +10,7 @@ This app build does not request the Android INTERNET permission and does not sen
 
 ## Permissions and device features
 
-The current build uses Android WebView to display bundled app content and reads device memory and thermal status for an informational diagnostics screen. It does not use speech recognition or text-to-speech. Creator-recorded voice clips may be bundled locally in a future version.
+The current build uses Android WebView to display bundled app content and reads device memory and thermal status for an informational diagnostics screen. The Voice-over section is informational only in this version. Donut does not record or transcribe speech and does not generate synthetic speech with text-to-speech. Creator-recorded English narration is planned for a future version and, when added, will be bundled and played locally.
 
 ## Optional sharing
 
