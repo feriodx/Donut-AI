@@ -58,9 +58,10 @@ body.open #side{transform:none}body.open #scrim{opacity:1;pointer-events:auto}
 #sq{margin:0 16px 8px;padding:12px 16px;border-radius:22px;border:1px solid var(--line);background:var(--c2);color:var(--ink);font:inherit;outline:0}
 #sq[hidden]{display:none}
 .np{display:flex;align-items:center;gap:10px;background:#fff;color:#000;font-weight:600;border-radius:28px;padding:13px 24px}.np svg{width:20px;height:20px}
-#set{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:env(safe-area-inset-top,0px) 0 calc(env(safe-area-inset-bottom,0px) + 20px)}
+#set{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 0}
 #set[hidden]{display:none}
-#set header{position:sticky;top:0;background:var(--bg);z-index:1}
+#set header{position:relative;top:auto;flex:none;background:var(--bg);z-index:2}
+#page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 #st{font-size:1.1rem;font-weight:600;margin:0}
 .card{background:var(--c1);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:6px 14px 16px}
 .r{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:0 18px;text-align:left}
