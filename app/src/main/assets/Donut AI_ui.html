@@ -334,7 +334,7 @@ var DOCS = {
       ["Local Processing & Storage", "Donut is designed to operate primarily on your device. Your app preferences, text-size and contrast settings, chat history, and bundled guide data are stored locally on your device."],
       ["No Unnecessary Data Collection", "We do not sell your personal data. This build does not request the Android INTERNET permission and does not send chat text, settings, diagnostics or usage data to a server automatically. External links are not opened inside the app."],
       ["Optional Bug Reports & Feedback", "If you choose to share a report, it can include the description you type, app version, Android API level, device model, thermal status, available memory and up to 10 recent short app error messages. Reports never include chat history or conversation messages. Android shows a share sheet so you can review the report and choose another app. Donut does not upload it."],
-      ["Device Permissions & Features", "The Voice-over section is currently informational only. This version does not record or transcribe speech and does not generate synthetic speech with text-to-speech. Creator-recorded English narration is planned for a future version and, when added, will be bundled and played locally."],
+      ["Device Permissions & Features", "Voice-over can import and play a private WAV reference in app storage. This version does not record, transcribe or synthesize speech."],
       ["Clearing Data", "You can clear local app data or reset settings at any time through the app's Storage/Settings options or your Android system app settings."],
       ["Policy Updates", "This policy may be updated as Donut evolves. Any changes will be reflected within the app or project documentation."]] },
     terms: { title: "Terms of Use", sub: "Donut (by Feriodx)", items: [
@@ -368,8 +368,11 @@ var DOCS = {
       h = '<div class="card">' + row("", "Text size", nm[S.size], "size") + '<button class="r" data-id="hc"><span>High contrast</span><span class="sw' + (S.hc ? " on" : "") + '"><i></i></span></button>' + info("Theme", "Dark") + info("Offline mode", "On") + "</div>" +
         '<p class="nt">Donut works without internet. The guide is stored inside the app.</p>';
     } else if (pg === "voice") {
-      h = '<div class="card">' + info("Voice-over language", "English") + info("Voice source", "Your own recordings") + info("Voice pack", "Pending recording") + "</div>" +
-        '<p class="nt">This section is informational only in this version. Creator-recorded English narration is planned for a future build and will be bundled as local audio files; no speech recording, transcription or synthetic text-to-speech is available now.</p>';
+      var saved = has("hasVoiceSample") && B("hasVoiceSample") === true;
+      h = '<div class="card">' + info("Voice language", "English") + info("Private reference", saved ? "Imported" : "Not imported") + "</div>" +
+        '<p class="nt">Import your own WAV for a private playback preview. This is not yet a voice cloning engine. The sample stays in app storage.</p>' +
+        '<button type="button" onclick="B(\'importVoiceSample\')">Import WAV</button> ' +
+        '<button type="button" onclick="B(\'previewVoiceSample\')">Play sample</button>';
     } else if (pg === "storage") {
       var st = "Not available", ram = "Not available", threads = "Not available", js = {};
       try {
