@@ -261,6 +261,7 @@ class MainActivity : Activity() {
             return JSONObject()
                 .put("offline", true)
                 .put("engineConnected", false)
+                .put("voiceSafetyReady", VoiceSafetyGate(activity).canStart())
                 .put("thermalStatus", thermal)
                 .put("thermalLabel", thermalName)
                 .put("availableMemoryMb", memory.availMem / (1024 * 1024))
