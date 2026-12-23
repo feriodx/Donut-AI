@@ -2,14 +2,14 @@ name: Build Donut APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "voice-runtime" ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: donut-main-build
+  group: donut-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
