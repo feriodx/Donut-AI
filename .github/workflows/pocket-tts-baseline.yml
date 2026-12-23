@@ -22,6 +22,9 @@ jobs:
           python - <<'PY'
           import time, resource
           import scipy.io.wavfile
+          import tokenizers
+          if not hasattr(tokenizers.Tokenizer, 'get_vocab_size'):
+              tokenizers.Tokenizer.get_vocab_size = lambda self: len(self.get_vocab())
           from pocket_tts import TTSModel
           t = time.monotonic()
           model = TTSModel.load_model()
