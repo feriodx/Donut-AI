@@ -29,6 +29,8 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var voicePreview: PrivateVoicePreview
+    private lateinit var speech: android.speech.tts.TextToSpeech
+    @Volatile private var speechReady = false
     private val splashHandler = Handler(Looper.getMainLooper())
     private var splashRunnable: Runnable? = null
     private var backCallback: OnBackInvokedCallback? = null
@@ -37,6 +39,14 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         voicePreview = PrivateVoicePreview(this)
+        speech = android.speech.tts.TextToSpeech(this) { status ->
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed && status == android.speech.tts.TextToSpeech.SUCCESS && ::speech.isInitialized) {
+                    val offline = speech.voices?.firstOrNull { it.locale.language == "en" && !it.isNetworkConnectionRequired }
+                    if (offline != null && speech.setVoice(offline) == android.speech.tts.TextToSpeech.SUCCESS) speechReady = true
+                }
+            }
+        }
 
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
@@ -198,6 +208,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         if (::voicePreview.isInitialized) voicePreview.stop()
+        if (::speech.isInitialized) speech.stop()
         super.onPause()
         if (this::webView.isInitialized) webView.onPause()
     }
@@ -208,6 +219,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        speechReady = false
+        if (::speech.isInitialized) speech.shutdown()
         if (::voicePreview.isInitialized) voicePreview.close()
         splashRunnable?.let { splashHandler.removeCallbacks(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -227,6 +240,20 @@ class MainActivity : Activity() {
     private inner class NativeEngineBridge(
         private val activity: Activity
     ) {
+        @JavascriptInterface
+        fun speakText(text: String) {
+            val message = text.trim().take(1500)
+            if (message.isNotEmpty()) activity.runOnUiThread {
+                if (speechReady && !isFinishing && !isDestroyed) speech.speak(message, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "donut_speech")
+            }
+        }
+
+        @JavascriptInterface
+        fun stopSpeech() { activity.runOnUiThread { if (::speech.isInitialized) speech.stop() } }
+
+        @JavascriptInterface
+        fun speechStatus(): String = if (speechReady) "Ready" else "Not ready - check Android TTS settings"
+
         @JavascriptInterface
         fun importVoiceSample() { activity.runOnUiThread { voicePreview.pick() } }
 
