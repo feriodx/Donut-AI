@@ -372,7 +372,10 @@ var DOCS = {
       h = '<div class="card">' + info("Voice language", "English") + info("Private reference", saved ? "Imported" : "Not imported") + "</div>" +
         '<p class="nt">Import your own WAV for a private playback preview. This is not yet a voice cloning engine. The sample stays in app storage.</p>' +
         '<button type="button" onclick="B(\'importVoiceSample\')">Import WAV</button> ' +
-        '<button type="button" onclick="B(\'previewVoiceSample\')">Play sample</button>';
+        '<button type="button" onclick="B(\'previewVoiceSample\')">Play sample</button> ' +
+        '<button type="button" onclick="B(\'speakText\', \'Welcome to Donut.\')">Test speech</button> ' +
+        '<button type="button" onclick="B(\'stopSpeech\')">Stop speech</button>' +
+        '<p class="nt">Android TTS: ' + (has("speechStatus") ? B("speechStatus") : "Unavailable") + '. Select your preferred engine in Android settings.</p>';
     } else if (pg === "storage") {
       var st = "Not available", ram = "Not available", threads = "Not available", js = {};
       try {
