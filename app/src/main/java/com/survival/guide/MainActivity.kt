@@ -28,6 +28,7 @@ import org.json.JSONObject
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private lateinit var voicePreview: PrivateVoicePreview
     private val splashHandler = Handler(Looper.getMainLooper())
     private var splashRunnable: Runnable? = null
     private var backCallback: OnBackInvokedCallback? = null
@@ -35,6 +36,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        voicePreview = PrivateVoicePreview(this)
 
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
@@ -173,7 +175,9 @@ class MainActivity : Activity() {
         webView.evaluateJavascript(
             "(function(){return !!(window.donutBack && window.donutBack());})()"
         ) { handled ->
-            if (handled != "true" && !isFinishing) finish()
+            if (handled != "true" && !isFinishing) {
+                android.widget.Toast.makeText(this, "You are on the main screen", android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -186,7 +190,14 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Legacy document picker callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PrivateVoicePreview.PICK_REQUEST) voicePreview.onPicked(resultCode, data?.data)
+    }
+
     override fun onPause() {
+        if (::voicePreview.isInitialized) voicePreview.stop()
         super.onPause()
         if (this::webView.isInitialized) webView.onPause()
     }
@@ -197,6 +208,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (::voicePreview.isInitialized) voicePreview.close()
         splashRunnable?.let { splashHandler.removeCallbacks(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
@@ -215,6 +227,15 @@ class MainActivity : Activity() {
     private inner class NativeEngineBridge(
         private val activity: Activity
     ) {
+        @JavascriptInterface
+        fun importVoiceSample() { activity.runOnUiThread { voicePreview.pick() } }
+
+        @JavascriptInterface
+        fun previewVoiceSample() { activity.runOnUiThread { voicePreview.play() } }
+
+        @JavascriptInterface
+        fun hasVoiceSample(): Boolean = voicePreview.exists()
+
         @JavascriptInterface
         fun shareText(text: String): Boolean {
             if (text.isBlank()) return false
@@ -261,6 +282,7 @@ class MainActivity : Activity() {
             return JSONObject()
                 .put("offline", true)
                 .put("engineConnected", false)
+                .put("voiceSafetyReady", VoiceSafetyGate(activity).canStart())
                 .put("thermalStatus", thermal)
                 .put("thermalLabel", thermalName)
                 .put("availableMemoryMb", memory.availMem / (1024 * 1024))

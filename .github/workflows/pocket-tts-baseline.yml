@@ -1,0 +1,43 @@
+name: Pocket TTS CPU baseline
+on:
+  push:
+    branches: [voice-runtime]
+    paths: ['.github/workflows/pocket-tts-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only dependencies
+        run: |
+          python -m pip install 'tokenizers<1' pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Run baseline with built-in voice
+        run: |
+          python - <<'PY'
+          import time, resource
+          import scipy.io.wavfile
+          from pocket_tts import TTSModel
+          t = time.monotonic()
+          model = TTSModel.load_model()
+          print("Model load seconds:", round(time.monotonic()-t, 2))
+          state = model.get_state_for_audio_prompt("alba")
+          t = time.monotonic()
+          audio = model.generate_audio(state, "This is a short offline voice test for Donut.")
+          elapsed = time.monotonic()-t
+          seconds = audio.shape[-1] / model.sample_rate
+          print("Audio seconds:", seconds, "generation seconds:", elapsed)
+          print("Real time factor:", elapsed / seconds)
+          print("Peak process RSS KiB:", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+          scipy.io.wavfile.write("pocket-baseline.wav", model.sample_rate, audio.cpu().numpy())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocket-tts-baseline
+          path: pocket-baseline.wav
+          retention-days: 7
