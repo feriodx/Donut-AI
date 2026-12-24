@@ -175,7 +175,9 @@ class MainActivity : Activity() {
         webView.evaluateJavascript(
             "(function(){return !!(window.donutBack && window.donutBack());})()"
         ) { handled ->
-            if (handled != "true" && !isFinishing) finish()
+            if (handled != "true" && !isFinishing) {
+                android.widget.Toast.makeText(this, "You are on the main screen", android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
