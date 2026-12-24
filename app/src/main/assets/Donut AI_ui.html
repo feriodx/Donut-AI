@@ -279,7 +279,7 @@ var SYN = { drink: "water", thirst: "water", thirsty: "water", hot: "heat", free
     el.innerHTML = c.m.map(function (m, i) {
       var u = m.r === "u";
       var body = esc(m.t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
-      var acts = u ? "" : '<div class="ac"><button data-a="c" data-i="' + i + '" aria-label="Copy">' + ic("copy") + "</button></div>";
+      var acts = u ? "" : '<div class="ac"><button data-a="c" data-i="' + i + '" aria-label="Copy">' + ic("copy") + '</button><button data-a="play" data-i="' + i + '" aria-label="Read aloud" title="Read aloud">' + ic("speak") + '</button><button data-a="stop" data-i="' + i + '" aria-label="Stop speech" title="Stop speech">' + ic("stop") + "</button></div>";
       return '<div class="m ' + (u ? "u" : "b") + '"><div style="max-width:100%"><div class="bb">' + body + "</div>" + acts + "</div></div>";
     }).join("");
     el.scrollTop = el.scrollHeight;
@@ -485,7 +485,9 @@ var DOCS = {
     else if (a) {
       var c = session(); if (!c) return;
       var m = c.m[+a.dataset.i]; if (!m) return;
-      copyText(m.t.replace(/\*\*/g, ""));
+      if (a.dataset.a === "play") { if (has("speakText")) B("speakText", m.t.replace(/\*\*/g, "")); else toast("Speech unavailable"); }
+      else if (a.dataset.a === "stop") { if (has("stopSpeech")) B("stopSpeech"); }
+      else if (a.dataset.a === "c") copyText(m.t.replace(/\*\*/g, ""));
     }
   };
   window.donutBack = function () {
