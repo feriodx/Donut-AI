@@ -133,7 +133,7 @@ select{background:var(--c2);border:1px solid var(--line);border-radius:12px;padd
 (function () {
   "use strict";
   function has(n) { try { return !!(window.AndroidBridge && typeof window.AndroidBridge[n] === "function"); } catch (e) { return false; } }
-  function B(n, a) { try { if (has(n)) return window.AndroidBridge[n](a); } catch (e) {} return undefined; }
+  function B(n, a) { try { if (has(n)) return arguments.length > 1 ? window.AndroidBridge[n](a) : window.AndroidBridge[n](); } catch (e) {} return undefined; }
   var $ = function (i) { return document.getElementById(i); };
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
